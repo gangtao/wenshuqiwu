@@ -1,196 +1,169 @@
-/* 首页右上角的宣传动画（纯 Canvas，无依赖）。
-   一群数字像声波一样涌来，依次聚成“智能体、论文、开源、数据”，最后聚成“起舞”，配一条飘动的绸带。
-   每个粒子的位置都是时间的函数，没有累积状态，所以可以从任意时刻画出任意一帧。 */
+/* 首页右上角的宣传动画“学会这条线”，纯 Canvas，8 秒一个循环，不依赖任何外部资源。
+   散点图（数据）→ 一条细线分三步逼近这些点，误差线越缩越短（学习）
+   → 毛笔一笔写实，把点串成珠子，尽头落下一颗红点 → 坐标轴隐去，线舞起来 → 散回原处。
+   画面是时间的函数 draw(ctx, t)，没有内部状态，所以可以画任意一帧。
+   颜色取自页面的 CSS 变量，深浅色都跟着变。点一下画布可以暂停或继续。 */
 (function () {
   var cv = document.getElementById('hero-canvas');
   if (!cv || !cv.getContext) return;
-  var cap = document.getElementById('hero-cap');
   var ctx = cv.getContext('2d');
-  var root = document.documentElement;
 
-  var SCENES = [
-    { d: 3.8, cap: '数据、论文、代码，每天涌来' },
-    { d: 3.0, word: '智能体', cap: '智能体是怎么干活的' },
-    { d: 3.0, word: '论文', cap: '论文到底说了什么' },
-    { d: 3.0, word: '开源', cap: '开源社区这周在做什么' },
-    { d: 3.0, word: '数据', cap: '数据工程绕不开的老问题' },
-    { d: 6.0, word: '起舞', dance: true, cap: '闻数起舞，把这些事讲明白' }
-  ];
-  var TR = 1.25, TOTAL = 0;
-  SCENES.forEach(function (s) { s.t0 = TOTAL; TOTAL += s.d; });
+  var SW = 500, SH = 400, T = 8, STILL = 4.15;          // 设计尺寸、循环长度、静止时画的那一帧
+  var TAU = Math.PI * 2;
+  function cl(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function seg(t, a, b) { return cl((t - a) / (b - a)); }
+  function ez(x) { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  function back(x) { x = cl(x); var k = 1.4; return 1 + (k + 1) * Math.pow(x - 1, 3) + k * Math.pow(x - 1, 2); }
+  function lerp(a, b, k) { return a + (b - a) * k; }
+  function rnd(i) { var x = Math.sin(i * 78.233 + 1.7) * 43758.5453; return x - Math.floor(x); }
 
-  var W = 0, H = 0, dpr = 1, N = 0;
-  var seed, spd, jit, sgn, size, digit;          // 每个粒子的固定属性
-  var col = {}, atlas = {}, CELL = 14;
-
-  function cssVar(n) { return getComputedStyle(root).getPropertyValue(n).trim(); }
-  function rnd(i, k) { var x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); }
-  function ease(x) { x = x < 0 ? 0 : x > 1 ? 1 : x; return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
-
-  function readColors() {
-    col = { ink: cssVar('--ink'), accent: cssVar('--accent'), teal: cssVar('--teal'), muted: cssVar('--muted') };
-    ['teal', 'muted'].forEach(function (k) {
-      var c = document.createElement('canvas');
-      c.width = CELL * 10 * dpr; c.height = CELL * dpr;
-      var g = c.getContext('2d');
-      g.scale(dpr, dpr);
-      g.fillStyle = col[k];
-      g.font = '600 11px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
-      g.textAlign = 'center'; g.textBaseline = 'middle';
-      for (var d = 0; d < 10; d++) g.fillText(String(d), d * CELL + CELL / 2, CELL / 2 + .5);
-      atlas[k] = c;
-    });
+  var col = { ink: '#24211c', red: '#b23a2a', muted: '#7a7166', paper: '#fffdf8' }, stamp = 0;
+  function colors() {
+    var now = Date.now(); if (now - stamp < 500) return; stamp = now;
+    var s = getComputedStyle(document.documentElement);
+    col.ink = s.getPropertyValue('--ink').trim() || col.ink;
+    col.red = s.getPropertyValue('--accent').trim() || col.red;
+    col.muted = s.getPropertyValue('--muted').trim() || col.muted;
+    col.paper = s.getPropertyValue('--paper').trim() || col.paper;
   }
 
-  // 把一个词画到离屏画布上，从笔画里均匀取 N 个点
-  function sample(s) {
-    var c = document.createElement('canvas');
-    c.width = W; c.height = H;
-    var g = c.getContext('2d', { willReadFrequently: true });
-    var n = s.word.length;
-    var fs = Math.min(H * (s.dance ? .5 : .52), W * .88 / n);
-    g.font = '900 ' + fs + 'px "Songti SC","STSong","Noto Serif SC","Source Han Serif SC","Noto Serif CJK SC",serif';
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(s.word, W / 2, H * (s.dance ? .4 : .5));
-    var data = g.getImageData(0, 0, W, H).data, pts = [];
-    for (var y = 0; y < H; y += 2) for (var x = 0; x < W; x += 2)
-      if (data[(y * W + x) * 4 + 3] > 120) pts.push(x, y);
-    var m = pts.length / 2;
-    s.x = new Float32Array(N); s.y = new Float32Array(N);
-    s.nChar = s.dance ? Math.floor(N * .84) : N;
-    // 洗牌后按顺序取点，笔画上的点才铺得均匀
-    var order = new Uint32Array(m), i, j, tmp;
-    for (i = 0; i < m; i++) order[i] = i;
-    for (i = m - 1; i > 0; i--) { j = Math.floor(rnd(i, s.t0 + 3) * (i + 1)); tmp = order[i]; order[i] = order[j]; order[j] = tmp; }
-    for (i = 0; i < N; i++) {
-      if (!m) { s.x[i] = W / 2; s.y[i] = H / 2; continue; }
-      var k = order[i % m];
-      s.x[i] = pts[k * 2] + rnd(i, 5) * 1.6;
-      s.y[i] = pts[k * 2 + 1] + rnd(i, 6) * 1.6;
+  /* 时间表（秒） */
+  var LEARN = [[1.0, 1.45], [1.6, 2.05], [2.2, 2.65]];  // 细线的三步
+  var INK0 = 2.7, INK1 = 4.0;                           // 毛笔从左写到右
+  var DANCE0 = 4.0, DANCE1 = 6.5;                       // 起舞
+  var OUT0 = 6.4, OUT1 = 7.3;                           // 线从左边收走，点散回去
+
+  var N = 11, X0 = 60, XW = 388;
+  function X(u) { return X0 + XW * u; }
+  // 细线先后的四个样子：平线、斜线、弯线、贴合数据的曲线
+  function f0() { return 214; }
+  function f1(u) { return 286 - 132 * u; }
+  function f2(u) { return 300 - 176 * Math.pow(u, 1.25); }
+  function f3(u) { return 296 - 176 * Math.pow(u, 1.5) + 22 * Math.sin(u * Math.PI * 2.2); }
+  function fit(u, t) {
+    var a = back(seg(t, LEARN[0][0], LEARN[0][1])), b = back(seg(t, LEARN[1][0], LEARN[1][1])), d = back(seg(t, LEARN[2][0], LEARN[2][1]));
+    return lerp(lerp(lerp(f0(u), f1(u), a), f2(u), b), f3(u), d);
+  }
+  function wave(u, t) {
+    var A = 38 * Math.pow(Math.sin(Math.PI * seg(t, DANCE0, DANCE1)), 1.2);
+    return A * Math.sin(TAU * (1.4 * u - (t - DANCE0) * .62)) * Math.pow(Math.sin(Math.PI * Math.min(1, cl(u) * 1.05)), .5);
+  }
+  var dots = [];
+  for (var k = 0; k < N; k++) dots.push({ u: (k + .55) / (N + .9), dx: (rnd(k + 3) - .5) * 22, dy: (rnd(k + 31) - .5) * 92 });
+
+  // 那一笔：中间粗，两头尖
+  function brush(c, curve, tail, head) {
+    if (head <= tail) return;
+    var n = 90, L = [], R = [], i;
+    for (i = 0; i <= n; i++) {
+      var u = lerp(tail, head, i / n), p = curve(u), q = curve(u + .004);
+      var nx = -(q[1] - p[1]), ny = q[0] - p[0], m = Math.hypot(nx, ny) || 1;
+      var w = (1 + 5.6 * Math.pow(Math.sin(Math.PI * cl(u)), .7)) * Math.min(1, (head - u) / .05 + .08) * Math.min(1, (u - tail) / .05 + .08);
+      L.push([p[0] + nx / m * w, p[1] + ny / m * w]); R.push([p[0] - nx / m * w, p[1] - ny / m * w]);
     }
+    c.fillStyle = col.ink; c.beginPath(); c.moveTo(L[0][0], L[0][1]);
+    for (i = 1; i <= n; i++) c.lineTo(L[i][0], L[i][1]);
+    for (i = n; i >= 0; i--) c.lineTo(R[i][0], R[i][1]);
+    c.closePath(); c.fill();
+  }
+  // 数据点；串到线上以后变成空心的珠子
+  function dot(c, x, y, r, on, red) {
+    c.globalAlpha = red ? 1 : lerp(.5, 1, cl(on));
+    c.fillStyle = red ? col.red : col.ink; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
+    c.globalAlpha = 1;
+    if (!red && on > .05) { c.fillStyle = col.paper; c.beginPath(); c.arc(x, y, r * .5 * cl(on), 0, TAU); c.fill(); }
   }
 
-  function setup() {
+  function scene(c, t) {
+    colors();
+    function curve(u) { return [X(u), f3(u) + wave(u, t)]; }
+    var head = ez(seg(t, INK0, INK1)), tail = ez(seg(t, OUT0, OUT1)), span = INK1 - INK0, i, k, d, on, p;
+
+    // 坐标轴：起舞时隐去，收尾时回来
+    var chart = cl(1 - ez(seg(t, 3.9, 4.5)) + ez(seg(t, 6.9, 7.7)));
+    c.strokeStyle = col.muted; c.lineWidth = 1.2; c.lineCap = 'round'; c.globalAlpha = .55 * chart;
+    c.beginPath(); c.moveTo(38.5, 62); c.lineTo(38.5, 340.5); c.lineTo(470, 340.5);
+    for (i = 1; i <= 7; i++) { c.moveTo(38.5 + i * 56, 340.5); c.lineTo(38.5 + i * 56, 345.5); }
+    for (i = 1; i <= 4; i++) { c.moveTo(38.5, 340.5 - i * 60); c.lineTo(33.5, 340.5 - i * 60); }
+    c.stroke(); c.globalAlpha = 1;
+
+    // 学习中的细线，和每个点到线的误差线
+    var thin = seg(t, .7, 1.0) * (1 - seg(t, INK1, INK1 + .2));
+    if (thin > 0) {
+      for (k = 0; k < N; k++) {
+        d = dots[k]; on = ez(seg(t, INK0 + d.u * span - .15, INK0 + d.u * span + .2));
+        if (on >= 1) continue;
+        var x = X(d.u) + d.dx, y = f3(d.u) + d.dy + Math.sin(t / T * TAU + k * 1.3) * 4;
+        c.strokeStyle = col.red; c.globalAlpha = .5 * thin * (1 - on); c.lineWidth = 1.2;
+        c.beginPath(); c.moveTo(x, y); c.lineTo(x, fit((x - X0) / XW, t)); c.stroke();
+      }
+      if (head < 1) {
+        c.strokeStyle = col.ink; c.globalAlpha = .8 * thin; c.lineWidth = 1.6;
+        c.beginPath();
+        for (i = 0; i <= 60; i++) { var uu = lerp(head, 1, i / 60); if (i) c.lineTo(X(uu), fit(uu, t)); else c.moveTo(X(uu), fit(uu, t)); }
+        c.stroke();
+      }
+      c.globalAlpha = 1;
+    }
+
+    brush(c, curve, tail, head);
+
+    for (k = 0; k < N; k++) {
+      d = dots[k];
+      on = back(seg(t, INK0 + d.u * span - .12, INK0 + d.u * span + .3)) * (1 - ez(seg(t, OUT0 + d.u * .9 - .05, OUT0 + d.u * .9 + .45)));
+      p = curve(d.u);
+      var drift = Math.sin(t / T * TAU + k * 1.3) * 4;
+      dot(c, p[0] + d.dx * (1 - on), p[1] + (d.dy + drift) * (1 - on), 5.2 * (1 + .25 * cl(on) * Math.sin(Math.PI * cl(on))), on, false);
+    }
+
+    // 线的尽头：一颗红点
+    var r = back(seg(t, INK1 - .15, INK1 + .2)) * (1 - ez(seg(t, 7.15, 7.5)));
+    if (r > 0) { p = curve(1); dot(c, p[0], p[1], 9 * r, 1, true); }
+  }
+
+  /* 运行：尺寸、循环、暂停、减少动态效果 */
+  var W = 0, dpr = 1;
+  function size() {
     var r = cv.getBoundingClientRect();
     if (!r.width) return false;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = Math.round(r.width); H = Math.round(r.height);
-    cv.width = W * dpr; cv.height = H * dpr;
-    N = W < 380 ? 2600 : 4200;
-    seed = new Float32Array(N); spd = new Float32Array(N); jit = new Float32Array(N);
-    sgn = new Float32Array(N); size = new Float32Array(N); digit = new Uint8Array(N);
-    for (var i = 0; i < N; i++) {
-      seed[i] = rnd(i, 1); spd[i] = .05 + rnd(i, 2) * .05; jit[i] = rnd(i, 3) - .5;
-      sgn[i] = rnd(i, 4) < .5 ? -1 : 1; size[i] = 1.3 + rnd(i, 7) * .8; digit[i] = Math.floor(rnd(i, 8) * 10);
-    }
-    SCENES.forEach(function (s) { if (s.word) sample(s); });
-    readColors();
+    W = Math.round(r.width);
+    cv.width = W * dpr; cv.height = Math.round(r.height) * dpr;
     return true;
   }
-
-  // 场景 s 里第 i 个粒子在时刻 t 的位置，结果写进 P：[x, y, 透明度]
-  var P = [0, 0, 1], Q = [0, 0, 1];
-  function pos(s, i, t, o) {
-    if (!s.word) {                                   // 数字像声波一样流过
-      var lane = i % 5;
-      var u = (seed[i] + t * spd[i]) % 1;
-      var x = u * (W + 60) - 30;
-      var env = .55 + .45 * Math.sin(t * 1.7 + lane * 1.3);
-      o[0] = x;
-      o[1] = H * .5 + (lane - 2) * H * .1 + Math.sin(x * .022 - t * 2.4 + lane * .9) * H * .075 * env + jit[i] * 10;
-      o[2] = Math.max(0, Math.min(1, Math.min(x, W - x) / 36)) * (i % 8 === 0 ? .95 : 0);   // 流动时只显示八分之一
-      return;
-    }
-    if (s.dance && i >= s.nChar) {                   // 绸带
-      var v = (i - s.nChar) / (N - s.nChar);
-      o[0] = W * (.07 + .86 * v) + jit[i] * 3;
-      // 绸带：中线是一条行进的波，宽度随扭转变化
-      o[1] = H * .82 + Math.sin(v * 7.5 - t * 2.6) * H * .055 * (.5 + v) + Math.cos(v * 3 - t * 1.3) * H * .02 + jit[i] * (2 + 20 * Math.abs(Math.sin(v * 5.5 - t * 1.6)));
-      o[2] = .85;
-      return;
-    }
-    var tx = s.x[i], ty = s.y[i];
-    if (s.dance) {                                   // 字随节拍摆动
-      o[0] = tx + Math.sin(t * 1.3 + ty * .03) * 3;
-      o[1] = ty + Math.sin(t * 2.6 - tx * .02) * H * .024;
-    } else {
-      o[0] = tx + Math.sin(t * 2 + i) * .6;
-      o[1] = ty + Math.cos(t * 2.3 + i * 1.7) * .6;
-    }
-    o[2] = 1;
-  }
-
-  var curScene = -1;
   function draw(t) {
-    t = ((t % TOTAL) + TOTAL) % TOTAL;
-    var si = 0;
-    for (var k = 0; k < SCENES.length; k++) if (t >= SCENES[k].t0) si = k;
-    var s = SCENES[si], p = SCENES[(si + SCENES.length - 1) % SCENES.length], lt = t - s.t0;
-    if (si !== curScene) {
-      curScene = si;
-      if (cap) { cap.classList.remove('show'); void cap.offsetWidth; cap.textContent = s.cap; cap.classList.add('show'); }
-    }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    var last = '';
-    for (var i = 0; i < N; i++) {
-      var delay = s.word ? s.x[i] / W * .5 + seed[i] * .25 : seed[i] * .6;
-      var e = ease((lt - delay) / TR);
-      var x, y, a;
-      if (e >= 1) { pos(s, i, t, P); x = P[0]; y = P[1]; a = P[2]; }
-      else {
-        pos(p, i, t, Q); pos(s, i, t, P);
-        var dx = P[0] - Q[0], dy = P[1] - Q[1], sw = Math.sin(Math.PI * e) * .16 * sgn[i];
-        x = Q[0] + dx * e - dy * sw; y = Q[1] + dy * e + dx * sw;
-        a = Q[2] + (P[2] - Q[2]) * e;
-      }
-      if (a < .02) continue;
-      var from = e < .5 ? p : s;                     // 前半程保持上一幕的样子
-      ctx.globalAlpha = a;
-      if (!from.word) {
-        ctx.drawImage(atlas[(i >> 3) % 3 ? 'teal' : 'muted'], digit[i] * CELL * dpr, 0, CELL * dpr, CELL * dpr, x - CELL / 2, y - CELL / 2, CELL, CELL);
-      } else {
-        var c = from.dance ? (i >= from.nChar ? col.teal : col.accent) : col.ink;
-        if (c !== last) { ctx.fillStyle = c; last = c; }
-        var z = size[i];
-        ctx.fillRect(x - z / 2, y - z / 2, z, z);
-      }
-    }
-    ctx.globalAlpha = 1;
+    t = ((t % T) + T) % T;
+    var s = W / SW * dpr;
+    ctx.setTransform(s, 0, 0, s, 0, 0);
+    ctx.clearRect(0, 0, SW, SH);
+    scene(ctx, t);
   }
-
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var STILL_T = SCENES[5].t0 + 3.2;
-  var clock = 0, prev = 0, visible = true, raf = 0;
+  var clock = 0, prev = 0, on = true, raf = 0;
   function frame(now) {
     raf = 0;
     if (prev) clock += Math.min(.1, (now - prev) / 1000);
-    prev = now;
-    draw(clock);
-    if (visible && !document.hidden) raf = requestAnimationFrame(frame);
+    prev = now; draw(clock);
+    if (on && !document.hidden) raf = requestAnimationFrame(frame);
   }
   function kick() {
-    if (still) { draw(STILL_T); return; }
-    if (!raf && visible && !document.hidden) { prev = 0; raf = requestAnimationFrame(frame); }
+    if (!W) return;
+    if (still) { draw(STILL); return; }
+    if (!raf && on && !document.hidden) { prev = 0; raf = requestAnimationFrame(frame); }
   }
-  function start() {
-    if (!setup()) return;
-    kick();
-  }
-
-  if ('IntersectionObserver' in window)
-    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; kick(); }).observe(cv);
+  function start() { if (size()) kick(); }
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { on = es[0].isIntersecting && !cv.classList.contains('paused'); if (!W) size(); kick(); }).observe(cv);
   document.addEventListener('visibilitychange', kick);
   var rt;
-  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (Math.round(cv.getBoundingClientRect().width) !== W) start(); }, 150); });
-  new MutationObserver(function () { readColors(); if (still) draw(STILL_T); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-  if (window.matchMedia) {
-    var mq = matchMedia('(prefers-color-scheme: dark)'), onScheme = function () { readColors(); if (still) draw(STILL_T); };
-    if (mq.addEventListener) mq.addEventListener('change', onScheme);
-  }
-  // 点一下：暂停或继续
-  cv.addEventListener('click', function () { if (still) return; visible = !visible; cv.classList.toggle('paused', !visible); kick(); });
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () { if (Math.round(cv.getBoundingClientRect().width) !== W && size()) draw(still ? STILL : clock); }, 150);
+  });
+  // 换深浅色时，暂停或静止的画面也要跟着换颜色
+  new MutationObserver(function () { stamp = 0; if (W && (still || !on)) draw(still ? STILL : clock); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  cv.addEventListener('click', function () { if (still) return; cv.classList.toggle('paused'); on = !cv.classList.contains('paused'); kick(); });
+  start();
 
-  window.heroAnim = { draw: draw, total: TOTAL };
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else start();
+  // 供截图和调试用：停下循环，画指定的一帧
+  window.heroAnim = { draw: function (t) { on = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } clock = t; if (W || size()) draw(t); }, total: T };
 })();
