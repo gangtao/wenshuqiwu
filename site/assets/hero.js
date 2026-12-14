@@ -17,14 +17,14 @@
   function lerp(a, b, k) { return a + (b - a) * k; }
   function rnd(i) { var x = Math.sin(i * 78.233 + 1.7) * 43758.5453; return x - Math.floor(x); }
 
-  var col = { ink: '#24211c', red: '#b23a2a', muted: '#7a7166', paper: '#fffdf8' }, stamp = 0;
+  var col = { ink: '#24211c', red: '#b23a2a', muted: '#7a7166', bg: '#f6f2ea' }, stamp = 0;
   function colors() {
     var now = Date.now(); if (now - stamp < 500) return; stamp = now;
     var s = getComputedStyle(document.documentElement);
     col.ink = s.getPropertyValue('--ink').trim() || col.ink;
     col.red = s.getPropertyValue('--accent').trim() || col.red;
     col.muted = s.getPropertyValue('--muted').trim() || col.muted;
-    col.paper = s.getPropertyValue('--paper').trim() || col.paper;
+    col.bg = s.getPropertyValue('--bg').trim() || col.bg;      // 画面没有外框，直接落在页面背景上
   }
 
   /* 时间表（秒） */
@@ -71,7 +71,7 @@
     c.globalAlpha = red ? 1 : lerp(.5, 1, cl(on));
     c.fillStyle = red ? col.red : col.ink; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
     c.globalAlpha = 1;
-    if (!red && on > .05) { c.fillStyle = col.paper; c.beginPath(); c.arc(x, y, r * .5 * cl(on), 0, TAU); c.fill(); }
+    if (!red && on > .05) { c.fillStyle = col.bg; c.beginPath(); c.arc(x, y, r * .5 * cl(on), 0, TAU); c.fill(); }
   }
 
   function scene(c, t) {
