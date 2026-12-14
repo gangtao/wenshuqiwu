@@ -5,7 +5,7 @@
   <h1 class="page-title">关于闻数起舞</h1>
   <div class="prose">
     <p>闻数起舞是我在知乎上的专栏，关注 AI 和大数据：智能体怎么工作、论文到底说了什么、开源社区这周在做什么，以及数据工程里那些绕不开的老问题。</p>
-    <p>这个网站收录专栏 2026 年的全部 {{ n_new }} 篇文章（累计 {{ "{:,}".format(total_up) }} 次赞同、{{ "{:,}".format(total_fav) }} 次收藏），以及 2019–2020 年的 {{ n_old }} 篇旧文。文章首发在知乎，评论和讨论也请去知乎原文下面。</p>
+    <p>这个网站收录专栏 {{ span }} 年的全部 {{ n_new }} 篇文章（累计 {{ "{:,}".format(total_up) }} 次赞同、{{ "{:,}".format(total_fav) }} 次收藏），以及 2019–2020 年另外发表的 {{ n_old }} 篇旧文。文章首发在知乎，评论和讨论也请去知乎原文下面。</p>
     <ul>
       <li>知乎：<a href="{{ cfg.zhihu }}" target="_blank" rel="noopener">{{ cfg.zhihu }}</a></li>
       <li>源文件：<a href="{{ cfg.github }}" target="_blank" rel="noopener">{{ cfg.github }}</a>（每篇都是一份 Markdown）</li>

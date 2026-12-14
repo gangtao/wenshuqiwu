@@ -2,7 +2,7 @@
 {% block main %}
 <section class="wrap page">
   <h1 class="page-title">归档</h1>
-  <p class="page-sub">2026 年 {{ new|length }} 篇，加上 2019–2020 年的旧文 {{ old|length }} 篇。</p>
+  <p class="page-sub">知乎专栏 {{ span }} 年的文章 {{ new|length }} 篇，加上早年的旧文 {{ old|length }} 篇。</p>
   {% for ym, ps in months %}
   <section class="arch-month">
     <h2>{{ ym[:4] }} 年 {{ ym[5:7]|int }} 月 <i>{{ ps|length }}</i></h2>
@@ -12,7 +12,7 @@
   </section>
   {% endfor %}
   <section class="arch-month">
-    <h2>2019–2020 旧文 <i>{{ old|length }}</i></h2>
+    <h2>早年旧文（2019–2020） <i>{{ old|length }}</i></h2>
     <ul class="arch-list">
     {% for p in old %}<li><time>旧文</time><a href="{{ root }}{{ p.path }}">{{ p.title }}</a><span></span></li>{% endfor %}
     </ul>
