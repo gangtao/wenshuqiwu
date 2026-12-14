@@ -185,7 +185,8 @@ def fname_for(it, aid):
     """日期-文章id-标题.md；标题去掉文件名里不能用的字符，空白换成 -，最多 60 字"""
     date = datetime.fromtimestamp(it['CreatedAt'], BJ).strftime('%Y-%m-%d')
     t = re.sub(r'[\\/:*?"<>|]', '', it['Title']).strip()
-    return f"{date}-{aid}-{re.sub(r'\s+', '-', t)[:60]}.md"
+    t = re.sub(r'\s+', '-', t)[:60]
+    return f"{date}-{aid}-{t}.md"          # 不在 f-string 里写反斜杠，旧版 Python 也能跑
 
 def write_index(out_dir, year, rows, total):
     rows.sort(key=lambda r: -r[0]['CreatedAt'])

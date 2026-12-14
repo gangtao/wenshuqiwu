@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """闻数起舞 博客站点构建脚本。
 
-读取仓库里的文章（2026/*.md 和 old/*/index.md），生成静态网站到 _site/，
+读取仓库里的文章（<年份>/*.md 和 old/*/index.md），生成静态网站到 _site/，
 由 GitHub Actions 发布到 GitHub Pages。
 
 本地预览：
@@ -308,11 +308,13 @@ def main():
         total_up=total_up, total_fav=total_fav, n_old=len(old), page_title=None))
     write('old/index.html', env.get_template('old.html').render(
         root='../', old=old, page_title='旧文（2019–2020）'))
+    y0, y1 = (new[-1]['date'][:4], new[0]['date'][:4]) if new else ('', '')
+    span = y0 if y0 == y1 else f'{y0}–{y1}'          # 专栏文章覆盖的年份，如 2018–2026
     write('archive/index.html', env.get_template('archive.html').render(
-        root='../', new=new, old=old, months=months, page_title='归档'))
+        root='../', new=new, old=old, months=months, span=span, page_title='归档'))
     write('about/index.html', env.get_template('about.html').render(
         root='../', n_new=len(new), n_old=len(old), total_up=total_up, total_fav=total_fav,
-        page_title='关于'))
+        span=span, page_title='关于'))
     write('404.html', env.get_template('404.html').render(root=SITE_URL, page_title='找不到页面'))
     write('search.json', json.dumps(search, ensure_ascii=False, separators=(',', ':')))
 
