@@ -6,9 +6,7 @@
 
 ---
 
-[https://platform.claude.com/docs/en/managed-agents/overview](https://link.zhihu.com/?target=https%3A//platform.claude.com/docs/en/managed-agents/overview)
-
-  
+[https://platform.claude.com/docs/en/managed-agents/overview](https://platform.claude.com/docs/en/managed-agents/overview)
 
 2026 年 4 月 8 日，Anthropic 以公开测试的形式发布了 Claude Managed Agents。这不是一个新模型，也不是一个轻量级的 SDK。它是一套完整的托管式 Agent 运行平台——从沙盒执行、状态持久化、凭证管理到错误恢复和可观测性，开发者过去要花几个月自行搭建的基础设施，现在由 Anthropic 一站式提供。
 
@@ -21,8 +19,6 @@
 这个落差在 2026 年初的 AI Agent 领域里已经是公认的痛点。用 Claude API 写一个能对话、能调用工具的 Agent 原型，也许一个下午就够了。可是接下来呢？你得自己搞沙盒化的代码执行环境，确保 LLM 生成的代码不会把整个系统搞崩；你得设计状态管理机制，让 Agent 在长时间运行中不丢失上下文；你得建一个凭证保险箱，让 OAuth token 和 API key 不会被 Agent 运行的代码直接读取；你还得处理容器崩溃后的恢复、实现端到端的日志追踪……
 
 这些工作没有一项跟 Agent 的业务逻辑有关。它们是纯粹的基础设施开发，而且每个团队都在重复造同样的轮子。
-
-  
 
 开源框架像 LangGraph 和 CrewAI 解决了编排层面的问题，但运行环境、安全和可靠性完全留给开发者。云平台像 AWS Bedrock Agents 提供了托管基础设施，但它的编排模式与具体模型之间缺乏深度整合。在 Managed Agents 出现之前，没有哪个方案同时做到了”托管运行时”和”模型提供商级别的深度集成”。
 
@@ -60,7 +56,6 @@ curl -fsSL https://api.anthropic.com/v1/agents \
     "system": "You are a helpful coding agent.",
     "tools": [{"type": "agent_toolset_20260401"}]
   }'
-
 ```
 
 然后配置一个 **Environment**——一个预装了 Python、Node.js、Go 等语言环境的容器模板，可以定义网络访问规则和挂载文件。接着启动 **Session**，把 Agent 和 Environment 关联起来。之后通过发送 **Event**（用户消息）与 Agent 交互，响应通过 SSE（Server-Sent Events）流式返回。Agent 在执行过程中可以被中断或引导。
@@ -94,8 +89,6 @@ Managed Agents 最有想象力的能力目前还没有完全开放，需要单�
 **对比 OpenAI Agents SDK：** 设计哲学截然相反。OpenAI 的 SDK（2025 年 3 月发布）走极简路线——四个核心原语（Agents、Handoffs、Guardrails、Tracing），默认状态是临时的，优化目标是简单和快速开发。Managed Agents 走全托管路线，从第一天就接管持久性、安全和扩展性。OpenAI 另外提供了一个可视化的 Agent Builder（Sam Altman 把它比作”建 Agent 的 Canva”），生态更开放。
 
 **对比 Microsoft 的 Agent Framework（2026 年 4 月 GA 的 AutoGen 与 Semantic Kernel 合并版本）：** 差异化在于生态绑定。Microsoft 是唯一提供一流 .NET 支持的主要框架，深度集成 Azure AI Foundry 和 Entra ID 身份管理。已经深度投入 Microsoft 基础设施的组织，Microsoft 是默认选择。
-
-  
 
 # 早期采用者和真实案例
 

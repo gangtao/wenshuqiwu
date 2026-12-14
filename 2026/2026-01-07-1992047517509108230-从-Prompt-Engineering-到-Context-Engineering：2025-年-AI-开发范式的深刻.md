@@ -6,7 +6,7 @@
 
 ---
 
-> Context Engineering 实际上是构建 AI Agent 工程师的第一职责 
+> Context Engineering 实际上是构建 AI Agent 工程师的第一职责
 
 如果你还在纠结如何写出完美的提示词，那你可能已经落后了。 2025 年 AI 应用开发的核心能力已从”如何措辞”转向”提供什么信息”——这正是从 Prompt Engineering 到 Context Engineering 的本质飞跃。Andrej Karpathy 将其定义为”用恰到好处的信息填充上下文窗口的精妙艺术与科学”，而 LangChain 创始人 Harrison Chase 则强调这是”构建动态系统，在正确时间以正确格式提供正确信息和工具”的工程学科。当 Shopify CEO Tobi Lütke 在 2025 年 6 月公开表示”Context Engineering 比 Prompt Engineering 更准确地描述了核心技能”时，整个行业意识到：一场范式转移正在发生。
 
@@ -28,11 +28,19 @@ LangChain 在官方博客中明确指出二者的关系：**Prompt Engineering �
 
 Phil Schmid（Hugging Face 技术专家）将 Context Engineering 的核心组件系统化为以下框架：
 
-组件说明典型实现指令/系统提示定义模型行为的初始规则系统提示词、示例、约束条件用户输入即时任务或问题当前对话轮次的用户消息短期记忆当前对话历史最近 N 轮对话的消息序列长期记忆跨会话持久知识用户偏好、历史项目摘要、学习到的模式检索信息（RAG）外部知识增强文档检索、API 返回、数据库查询可用工具模型可调用的能力函数定义、MCP 工具、外部 API结构化输出响应格式约束JSON Schema、类型化输出
+| 组件 | 说明 | 典型实现 |
+|---|---|---|
+| 指令/系统提示 | 定义模型行为的初始规则 | 系统提示词、示例、约束条件 |
+| 用户输入 | 即时任务或问题 | 当前对话轮次的用户消息 |
+| 短期记忆 | 当前对话历史 | 最近 N 轮对话的消息序列 |
+| 长期记忆 | 跨会话持久知识 | 用户偏好、历史项目摘要、学习到的模式 |
+| 检索信息（RAG） | 外部知识增强 | 文档检索、API 返回、数据库查询 |
+| 可用工具 | 模型可调用的能力 | 函数定义、MCP 工具、外部 API |
+| 结构化输出 | 响应格式约束 | JSON Schema、类型化输出 |
 
 这七个组件共同构成了 LLM 推理时的”信息宇宙”。Context Engineering 的核心挑战是：**如何从这个不断演化的信息宇宙中，精准筛选出最小但最高信号的 token 集合，最大化期望结果的可能性？**
 
-![](images/1992047517509108230/01.jpg)
+![source ：https://www.philschmid.de/context-engineering](images/1992047517509108230/01.jpg)
 
 *source ：https://www.philschmid.de/context-engineering*
 
@@ -54,7 +62,7 @@ Phil Schmid（Hugging Face 技术专家）将 Context Engineering 的核心组�
 
 2025 年见证了上下文窗口的指数级增长：**Gemini 2.5 Pro 达到 2M tokens**，**Llama 4 Scout 达到 10M tokens**，**Magic LTM-2-Mini 甚至声称支持 100M tokens**（理论值）。Epoch AI 研究显示，自 2023 年中期以来，最长上下文窗口每年以约 **30 倍**的速度增长。
 
-![](images/1992047517509108230/02.jpg)
+![source ： https://epoch.ai/data-insights/context-windows](images/1992047517509108230/02.jpg)
 
 *source ： https://epoch.ai/data-insights/context-windows*
 
@@ -88,7 +96,7 @@ Anthropic 工程博客展示了通过”代码执行优化 MCP”的案例——
 
 ### LangChain：从库到平台的蜕变
 
-[LangChain](https://link.zhihu.com/?target=https%3A//www.langchain.com/) 1.0 GA 于 2025 年 10 月发布，标志着其从快速迭代的库转型为稳定的企业平台。核心产品矩阵包括：
+[LangChain](https://www.langchain.com/) 1.0 GA 于 2025 年 10 月发布，标志着其从快速迭代的库转型为稳定的企业平台。核心产品矩阵包括：
 
 - **LangChain 核心库**：月下载量超 **7000 万次**，超过 OpenAI SDK
 - **LangGraph**：Agent 编排框架，Uber、LinkedIn、Klarna 生产环境使用
@@ -99,7 +107,7 @@ Harrison Chase 在 Interrupt 2025 大会上提出了”**Deep Agents**“概念�
 
 ### LlamaIndex：RAG 的垂直深耕者
 
-[LlamaIndex](https://link.zhihu.com/?target=https%3A//www.llamaindex.ai/) 明确将 Context Engineering 定位为 2025 年核心概念，推出了：
+[LlamaIndex](https://www.llamaindex.ai/) 明确将 Context Engineering 定位为 2025 年核心概念，推出了：
 
 - **LlamaAgents**：一键部署文档 Agent，支持发票处理、合同审查等企业场景
 - **LlamaCloud**：托管 RAG 流水线，直通率达 **90%+**（传统 OCR 仅 60-70%）
@@ -109,11 +117,17 @@ Harrison Chase 在 Interrupt 2025 大会上提出了”**Deep Agents**“概念�
 
 ### DSPy：声明式编程的另一条路
 
-Stanford NLP 的 [DSPy](https://link.zhihu.com/?target=https%3A//dspy.ai/) 3.0 提出了”**Programming, not prompting**“的理念：通过声明式 Signatures 定义输入/输出行为，让编译器自动优化提示词和示例选择。其 Optimizers 系统（BootstrapFewShot、MIPROv2、BootstrapFinetune）可自动进行 few-shot 学习和模型微调，GitHub 星标超过 **16,000**。
+Stanford NLP 的 [DSPy](https://dspy.ai/) 3.0 提出了”**Programming, not prompting**“的理念：通过声明式 Signatures 定义输入/输出行为，让编译器自动优化提示词和示例选择。其 Optimizers 系统（BootstrapFewShot、MIPROv2、BootstrapFinetune）可自动进行 few-shot 学习和模型微调，GitHub 星标超过 **16,000**。
 
 ### 云厂商的差异化策略
 
-厂商核心策略关键产品OpenAIAPI 精简化Responses API 替代 Assistants API，Agents SDK 开源Anthropic协议标准化MCP 成为事实标准，Claude 200K 上下文Google超长上下文Gemini 2.5 Pro 2M tokens，Context Caching 降本AWS企业全AgentCore 六大服务（Runtime/Memory/Gateway/Identity/Policy/Evaluations）Microsoft生态整合Semantic Kernel + AutoGen 合并为 Microsoft Agent Framework
+| 厂商 | 核心策略 | 关键产品 |
+|---|---|---|
+| OpenAI | API 精简化 | Responses API 替代 Assistants API，Agents SDK 开源 |
+| Anthropic | 协议标准化 | MCP 成为事实标准，Claude 200K 上下文 |
+| Google | 超长上下文 | Gemini 2.5 Pro 2M tokens，Context Caching 降本 |
+| AWS | 企业全 | AgentCore 六大服务（Runtime/Memory/Gateway/Identity/Policy/Evaluations） |
+| Microsoft | 生态整合 | Semantic Kernel + AutoGen 合并为 Microsoft Agent Framework |
 
 ---
 
@@ -157,7 +171,7 @@ LangChain 提出的 **Write/Select/Compress/Isolate** 框架是目前最被广�
 
 ## Manus 的生产实践：百万用户验证的六大原则
 
-Manus AI 在服务百万用户后总结了六大生产级 Context Engineering [原则](https://link.zhihu.com/?target=https%3A//manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus)：
+Manus AI 在服务百万用户后总结了六大生产级 Context Engineering [原则](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus)：
 
 1. **围绕 KV-Cache 设计**：缓存命中率是最重要的生产指标，直接影响延迟和成本（Claude Sonnet 缓存 token 成本仅为未缓存的 **1⁄10**）。保持提示前缀稳定，使上下文只追加（append-only）
 2. **遮蔽而非移除**：不要动态添加/移除工具，而是使用状态机通过 logits masking 控制可用动作——这样能保持 KV-cache 稳定
@@ -201,15 +215,27 @@ response = llm.complete(context.build())
 
 ### AI 工程师技能要求的根本性变化
 
-维度Prompt EngineerContext Engineer核心技能提示词编写、Few-shot 设计系统架构、信息流设计关注点单次交互优化多轮对话、长期任务管理工具使用基础 API 调用RAG、记忆系统、多 Agent 编排评估方式输出质量评估系统性能、成本、可靠性评估领域知识语言模型特性分布式系统、数据管道、缓存策略
+| 维度 | Prompt Engineer | Context Engineer |
+|---|---|---|
+| 核心技能 | 提示词编写、Few-shot 设计 | 系统架构、信息流设计 |
+| 关注点 | 单次交互优化 | 多轮对话、长期任务管理 |
+| 工具使用 | 基础 API 调用 | RAG、记忆系统、多 Agent 编排 |
+| 评估方式 | 输出质量评估 | 系统性能、成本、可靠性评估 |
+| 领域知识 | 语言模型特性 | 分布式系统、数据管道、缓存策略 |
 
-**Gartner 预测**：到 2027 年，至少 **50%** 的企业 AI 用例将需要 Context Engineering 能力才能实现。[Cognizant](https://link.zhihu.com/?target=https%3A//news.cognizant.com/2025-08-29-Cognizant-to-Deploy-1%2C000-Context-Engineers%2C-Powered-by-ContextFabric-TM-%2C-to-Industrialize-Agentic-AI) 已宣布部署 **1,000 名 Context Engineer**，薪资预期达到 **$250K+**（高端）。
+**Gartner 预测**：到 2027 年，至少 **50%** 的企业 AI 用例将需要 Context Engineering 能力才能实现。[Cognizant](https://news.cognizant.com/2025-08-29-Cognizant-to-Deploy-1,000-Context-Engineers,-Powered-by-ContextFabric-TM-,-to-Industrialize-Agentic-AI) 已宣布部署 **1,000 名 Context Engineer**，薪资预期达到 **$250K+**（高端）。
 
 ---
 
 ## 常见陷阱与避坑指南
 
-陷阱表现解决方案Context Dumping将大量原始数据直接放入上下文使用 Artifact/句柄模式引用外部存储Context Poisoning幻觉信息污染上下文实施验证和清理机制Context Distraction无关上下文干扰输出精确检索、相关性排序工具爆炸过多工具定义导致选择困难工具 RAG、最小可行工具集忽视 KV-Cache频繁变更提示前缀保持前缀稳定，只追加策略
+| 陷阱 | 表现 | 解决方案 |
+|---|---|---|
+| Context Dumping | 将大量原始数据直接放入上下文 | 使用 Artifact/句柄模式引用外部存储 |
+| Context Poisoning | 幻觉信息污染上下文 | 实施验证和清理机制 |
+| Context Distraction | 无关上下文干扰输出 | 精确检索、相关性排序 |
+| 工具爆炸 | 过多工具定义导致选择困难 | 工具 RAG、最小可行工具集 |
+| 忽视 KV-Cache | 频繁变更提示前缀 | 保持前缀稳定，只追加策略 |
 
 ---
 

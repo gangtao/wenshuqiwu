@@ -11,7 +11,7 @@
 **论文信息**
 
 - **标题**: Large Language Model Agent: A Survey on Methodology, Applications and Challenges
-- **arXiv编号**: [2503.21460](https://link.zhihu.com/?target=https%3A//arxiv.org/abs/2503.21460)
+- **arXiv编号**: [2503.21460](https://arxiv.org/abs/2503.21460)
 - **发布日期**: 2025年3月27日
 - **作者团队**: 北京大学、悉尼大学、伊利诺伊大学芝加哥分校等26位作者
 
@@ -55,19 +55,19 @@
 
 Agent构建包含四个核心组件
 
-1. **Profile定义 (Profile Definition）作用**: 定义Agent的身份、角色和特性
+1. **Profile定义 (Profile Definition）**
+
+**作用**: 定义Agent的身份、角色和特性
 
 **两种范式**:
 
-**人工静态Profile (Human-Curated Static Profiles)  
-**通过领域专家手动指定固定的agent配置文件
+**人工静态Profile (Human-Curated Static Profiles)**通过领域专家手动指定固定的agent配置文件
 
   - 优点: 精确控制,可靠性高
   - 缺点: 缺乏灵活性,难以扩展
   - 应用场景: 高度专业化任务(如医疗诊断Agent)
 
-**批量生成动态Profile (Batch-Generated Dynamic Profiles)  
-**通过参数化初始化系统生成多样化的agent配置
+**批量生成动态Profile (Batch-Generated Dynamic Profiles)**通过参数化初始化系统生成多样化的agent配置
 
   - 方法: 模板化提示、潜在空间采样
   - 优点: 可以模拟人类社会行为的异质性
@@ -75,13 +75,13 @@ Agent构建包含四个核心组件
 
 对于企业应用,静态Profile适合标准化业务流程。对于复杂协作场景,动态Profile可以带来更丰富的交互模式
 
-** 2. 记忆机制 (Memory Mechanism)**
+**2. 记忆机制 (Memory Mechanism)**
 
 LLM的上下文窗口有限,如何实现长期记忆?
 
 **三种记忆范式**:
 
-1. **RAG作为记忆 (RAG as Memory)** 
+1. **RAG作为记忆 (RAG as Memory)**
 
 - **静态知识基础**: 通过文本语料库或知识图谱锚定外部知识
 - **交互式检索**: Agent对话过程中动态查询外部知识库
@@ -91,16 +91,15 @@ LLM的上下文窗口有限,如何实现长期记忆?
 查询 → 检索相关文档 → 增强上下文 → LLM生成
 ```
 
-**2. 分层存储架构** (类似操作系统的内存管理)  
+**2. 分层存储架构** (类似操作系统的内存管理)
 
   - **核心内存 (Core Memory)**: 类似RAM,存储在上下文窗口
   - **归档记忆 (Archival Memory)**: 类似硬盘,长期外部存储
   - **函数调用**: Agent自主在不同存储层之间移动数据
 
-**代表系统**: [MemGPT](https://link.zhihu.com/?target=https%3A//github.com/madebywild/MemGPT)/[Letta](https://link.zhihu.com/?target=https%3A//github.com/letta-ai/letta)
+**代表系统**: [MemGPT](https://github.com/madebywild/MemGPT)/[Letta](https://github.com/letta-ai/letta)
 
-**  
-3. 动态记忆更新** 
+**3. 动态记忆更新**
 
   - 睡眠时间计算 (Sleep-time Compute)
   - 非阻塞式后台记忆整理
@@ -120,21 +119,21 @@ LLM的上下文窗口有限,如何实现长期记忆?
 
 1. **单路径规划 (Single-Path Planning)**
 
-- [Chain-of-Thought](https://link.zhihu.com/?target=https%3A//arxiv.org/abs/2201.11903) (CoT): 线性推理链
-- [ReAct](https://link.zhihu.com/?target=https%3A//arxiv.org/abs/2210.03629): Reasoning + Acting交替模式
+- [Chain-of-Thought](https://arxiv.org/abs/2201.11903) (CoT): 线性推理链
+- [ReAct](https://arxiv.org/abs/2210.03629): Reasoning + Acting交替模式
 - 适用场景: 明确目标、较短时间跨度的任务
 
 **2. 多路径规划 (Multi-Path Planning)**
 
-  - [Tree-of-Thoughts](https://link.zhihu.com/?target=https%3A//arxiv.org/abs/2305.10601): 探索多个推理分支
-  - [Graph-based Planning](https://link.zhihu.com/?target=https%3A//arxiv.org/html/2510.25320v1): 图结构的任务分解
+  - [Tree-of-Thoughts](https://arxiv.org/abs/2305.10601): 探索多个推理分支
+  - [Graph-based Planning](https://arxiv.org/html/2510.25320v1): 图结构的任务分解
   - 适用场景: 复杂决策、需要探索多种可能性
 
 **3. Plan-and-Act架构** (论文重点提及)
 
   - Planner-Executor分离
   - 优点: 提升长时间跨度任务的稳定性
-  - 论文参考:[Plan-and-Act](https://link.zhihu.com/?target=https%3A//arxiv.org/abs/2503.09572) (arXiv 2503.09572)
+  - 论文参考:[Plan-and-Act](https://arxiv.org/abs/2503.09572) (arXiv 2503.09572)
 
 **企业应用建议，**数据分析工作流适合Plan-and-Act架构。简单查询用ReAct,复杂分析用Tree-of-Thoughts。
 
@@ -176,7 +175,7 @@ LLM的上下文窗口有限,如何实现长期记忆?
 
 有三种协作架构：
 
-1. **集中式控制 (Centralized Control) **中央控制器 (Controller/Orchestrator)   
+1. **集中式控制 (Centralized Control)**中央控制器 (Controller/Orchestrator)
 
 - **特点**: 单一决策点,全局优化
 - **优点**: 协调简单,避免冲突
@@ -212,9 +211,9 @@ LLM的上下文窗口有限,如何实现长期记忆?
 
 **代表框架**:
 
-- [CrewAI](https://link.zhihu.com/?target=https%3A//www.crewai.com/): 角色驱动的团队协作
-- [AutoGen](https://link.zhihu.com/?target=https%3A//github.com/microsoft/autogen): 事件驱动的对话协调
-- [MetaGPT](https://link.zhihu.com/?target=https%3A//github.com/FoundationAgents/MetaGPT): SOP(标准操作流程)驱动的软件团队模拟
+- [CrewAI](https://www.crewai.com/): 角色驱动的团队协作
+- [AutoGen](https://github.com/microsoft/autogen): 事件驱动的对话协调
+- [MetaGPT](https://github.com/FoundationAgents/MetaGPT): SOP(标准操作流程)驱动的软件团队模拟
 
 ---
 
@@ -230,7 +229,7 @@ LLM的上下文窗口有限,如何实现长期记忆?
 - **自我反思 (Self-Reflection)**: Agent评估自己的输出并改进
 - **示例**: Reflexion框架
 
- 执行任务 → 评估结果 → 生成反思 → 优化策略 → 重新执行
+执行任务 → 评估结果 → 生成反思 → 优化策略 → 重新执行
 
 **2. 多Agent共同演化 (Multi-agent Co-Evolution)**
 
@@ -300,24 +299,29 @@ Agent拥有不同的学习机制：
 
 **代表Benchmark**:
 
-- [MultiAgentBench](https://link.zhihu.com/?target=https%3A//arxiv.org/abs/2503.01935): 评估协作与竞争 [https://github.com/ulab-uiuc/MARBLE](https://link.zhihu.com/?target=https%3A//github.com/ulab-uiuc/MARBLE) 
-- [AgentBench](https://link.zhihu.com/?target=https%3A//arxiv.org/abs/2308.03688): 多环境通用评估 [https://github.com/THUDM/AgentBench](https://link.zhihu.com/?target=https%3A//github.com/THUDM/AgentBench)
+- [MultiAgentBench](https://arxiv.org/abs/2503.01935): 评估协作与竞争 [https://github.com/ulab-uiuc/MARBLE](https://github.com/ulab-uiuc/MARBLE)
+- [AgentBench](https://arxiv.org/abs/2308.03688): 多环境通用评估 [https://github.com/THUDM/AgentBench](https://github.com/THUDM/AgentBench)
 
 ### 4.2 开发工具
 
 ### 可观测性工具
 
-工具特点开源/商业LangSmithLangChain官方,全链路追踪商业(有免费层)Langfuse开源,Prompt管理+评估开源Arize Phoenix幻觉检测,失败模式热力图开源DeepEvalAgent测试框架,安全性评估开源
+| 工具 | 特点 | 开源/商业 |
+|---|---|---|
+| LangSmith | LangChain官方,全链路追踪 | 商业(有免费层) |
+| Langfuse | 开源,Prompt管理+评估 | 开源 |
+| Arize Phoenix | 幻觉检测,失败模式热力图 | 开源 |
+| DeepEval | Agent测试框架,安全性评估 | 开源 |
 
 ### 编排工具
 
 **工作流编排平台**:
 
-- [n8n](https://link.zhihu.com/?target=https%3A//github.com/n8n-io/n8n): 低代码,400+ MCP集成 （还有中国团队的[Dify](https://link.zhihu.com/?target=https%3A//github.com/langgenius/dify)）
-- [Latenode](https://link.zhihu.com/?target=https%3A//latenode.com/): 混合低代码/无代码
-- [Vellum](https://link.zhihu.com/?target=https%3A//www.vellum.ai/%3Futm_source%3Dgoogle%26utm_medium%3Dorganic): 企业级全生命周期管理
+- [n8n](https://github.com/n8n-io/n8n): 低代码,400+ MCP集成 （还有中国团队的[Dify](https://github.com/langgenius/dify)）
+- [Latenode](https://latenode.com/): 混合低代码/无代码
+- [Vellum](https://www.vellum.ai/?utm_source=google&utm_medium=organic): 企业级全生命周期管理
 
-[MCP](https://link.zhihu.com/?target=https%3A//modelcontextprotocol.io/)** (Model Context Protocol)**:
+[MCP](https://modelcontextprotocol.io/)**(Model Context Protocol)**:
 
 - 工具集成的标准化协议
 - 2025年正在成为事实标准
@@ -504,8 +508,6 @@ Agent中心的安全 (Agent-centric Security)
   - 浅层规划 (ReAct) → 快速,适合简单任务
   - 深层规划 (ToT) → 慢但准确,适合复杂任务
 
-  
-
 ### 7.2 未来研究方向
 
 技术方向
@@ -518,7 +520,7 @@ Agent中心的安全 (Agent-centric Security)
 
 **2. 高效推理**
 
-  - 减少Token消耗 （大家可以关注一新的数据格式Toon，取代JSON[https://github.com/toon-format/toon](https://link.zhihu.com/?target=https%3A//github.com/toon-format/toon)）
+  - 减少Token消耗 （大家可以关注一新的数据格式Toon，取代JSON[https://github.com/toon-format/toon](https://github.com/toon-format/toon)）
   - 加速规划和决策
   - 本地化小模型Agent
 
@@ -550,7 +552,7 @@ Agent中心的安全 (Agent-centric Security)
 
 ---
 
-**GitHub资源**: 论文维护了一个持续更新的论文集合: [https://github.com/luo-junyu/Awesome-Agent-Papers](https://link.zhihu.com/?target=https%3A//github.com/luo-junyu/Awesome-Agent-Papers)
+**GitHub资源**: 论文维护了一个持续更新的论文集合: [https://github.com/luo-junyu/Awesome-Agent-Papers](https://github.com/luo-junyu/Awesome-Agent-Papers)
 
 这个资源库按照论文的分类体系组织,是追踪Agent研究前沿的宝贵资源。
 
@@ -558,4 +560,9 @@ Agent中心的安全 (Agent-centric Security)
 
 ## 附录:与其他重要综述的关系
 
-综述发布时间侧重点互补关系本文 (2503.21460)2025.03方法论统一框架最新、最全面LLM-Agent Survey (CoLing 2025)2024工具使用、规划、反馈学习三大范式深入分析Memory Mechanism Survey2025记忆系统记忆机制专题深化Agentic RAG Survey2025RAG与Agent融合RAG作为记忆的详细阐述
+| 综述 | 发布时间 | 侧重点 | 互补关系 |
+|---|---|---|---|
+| 本文 (2503.21460) | 2025.03 | 方法论统一框架 | 最新、最全面 |
+| LLM-Agent Survey (CoLing 2025) | 2024 | 工具使用、规划、反馈学习 | 三大范式深入分析 |
+| Memory Mechanism Survey | 2025 | 记忆系统 | 记忆机制专题深化 |
+| Agentic RAG Survey | 2025 | RAG与Agent融合 | RAG作为记忆的详细阐述 |
