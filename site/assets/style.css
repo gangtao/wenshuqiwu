@@ -43,7 +43,6 @@ img{max-width:100%;height:auto}
 .hero-stats div{display:flex;flex-direction:column}
 .hero-stats b{font:700 30px/1.1 var(--serif);font-variant-numeric:tabular-nums}
 .hero-stats span{font-size:13px;color:var(--muted);letter-spacing:.1em}
-.hero-art{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow)}
 #hero-canvas{display:block;width:100%;aspect-ratio:5/4;cursor:pointer}
 #hero-canvas.paused{opacity:.75}
 
