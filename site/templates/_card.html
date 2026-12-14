@@ -1,0 +1,13 @@
+<li class="post-item" data-topics="{% for t in p.topics %}{{ t[0] }} {% endfor %}">
+  <a class="post-link" href="{{ root }}{{ p.path }}">
+    <div class="post-meta">
+      {% if p.date %}<time datetime="{{ p.date }}">{{ p.date[5:7]|int }} 月 {{ p.date[8:10]|int }} 日</time>{% endif %}
+      {% for t in p.topics %}<span class="chip chip-{{ t[0] }}">{{ t[1] }}</span>{% endfor %}
+    </div>
+    <h3 class="post-title">{{ p.title }}</h3>
+    <p class="post-sum">{{ p.summary }}</p>
+    {% if p.kind == 'new' %}
+    <div class="post-stats"><span title="赞同">赞同 {{ p.up }}</span><span title="收藏">收藏 {{ p.fav }}</span><span>约 {{ p.minutes }} 分钟</span></div>
+    {% endif %}
+  </a>
+</li>

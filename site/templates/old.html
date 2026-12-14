@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="wrap page">
+  <h1 class="page-title">旧文（2019–2020）</h1>
+  <p class="page-sub">2019 到 2020 年整理的 {{ old|length }} 篇文章，多数是英文技术文章的中文译文，标题下注明了英文原题。</p>
+  <ul class="post-list cols">
+  {% for p in old %}{% include "_card.html" %}{% endfor %}
+  </ul>
+</section>
+{% endblock %}

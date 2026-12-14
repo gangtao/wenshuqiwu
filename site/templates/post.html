@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block desc %}{{ p.summary }}{% endblock %}
+{% block bodyclass %}post-page{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ root }}assets/code.css">
+{% if has_math %}<link rel="stylesheet" href="{{ root }}assets/katex/katex.min.css">{% endif %}{% endblock %}
+{% block main %}
+<div class="progress" aria-hidden="true"><span></span></div>
+<article class="article wrap-article">
+  <header class="art-head">
+    <div class="post-meta">
+      {% if p.date %}<time datetime="{{ p.date }}">{{ p.date[:4] }} 年 {{ p.date[5:7]|int }} 月 {{ p.date[8:10]|int }} 日</time>{% endif %}
+      {% for t in p.topics %}<span class="chip chip-{{ t[0] }}">{{ t[1] }}</span>{% endfor %}
+    </div>
+    <h1 class="art-title">{{ p.title }}</h1>
+    {% if p.subtitle %}<p class="art-sub">{{ p.subtitle }}</p>{% endif %}
+    {% if p.en %}<p class="art-en">原文：{{ p.en }}</p>{% endif %}
+    <div class="art-info">
+      <span>约 {{ p.minutes }} 分钟读完</span>
+      {% if p.kind == 'new' %}<span>赞同 {{ p.up }} · 收藏 {{ p.fav }} · 评论 {{ p.comments }}</span>
+      <a href="{{ p.zhihu }}" target="_blank" rel="noopener">在知乎阅读和评论 ↗</a>{% endif %}
+    </div>
+  </header>
+  {% if toc and toc|length > 2 %}
+  <nav class="toc" aria-label="目录">
+    <p class="toc-title">目录</p>
+    <ol>
+    {% for h in toc %}<li><a href="#{{ h.id }}">{{ h.name|striptags }}</a>
+      {% if h.children %}<ol>{% for c in h.children %}<li><a href="#{{ c.id }}">{{ c.name|striptags }}</a></li>{% endfor %}</ol>{% endif %}
+    </li>{% endfor %}
+    </ol>
+  </nav>
+  {% endif %}
+  <div class="prose">
+{{ content|safe }}
+  </div>
+  <footer class="art-foot">
+    {% if p.kind == 'new' %}<p class="src-note">本文首发于<a href="{{ p.zhihu }}" target="_blank" rel="noopener">知乎专栏“闻数起舞”</a>，欢迎去那里点赞、收藏和讨论。</p>{% endif %}
+    <p class="src-note"><a href="{{ cfg.github }}/blob/master/{{ p.source }}" target="_blank" rel="noopener">在 GitHub 上查看 Markdown 原文</a></p>
+    {% if newer or older %}
+    <nav class="pager" aria-label="上一篇和下一篇">
+      {% if older %}<a class="pg prev" href="{{ root }}{{ older.path }}"><span>← 上一篇</span><b>{{ older.title }}</b></a>{% else %}<span></span>{% endif %}
+      {% if newer %}<a class="pg next" href="{{ root }}{{ newer.path }}"><span>下一篇 →</span><b>{{ newer.title }}</b></a>{% endif %}
+    </nav>
+    {% endif %}
+  </footer>
+</article>
+{% endblock %}
+{% block scripts %}{% if has_math %}
+<script src="{{ root }}assets/katex/katex.min.js" defer></script>
+<script src="{{ root }}assets/katex/auto-render.min.js" defer onload="renderMathInElement(document.querySelector('.prose'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+{% endif %}{% endblock %}

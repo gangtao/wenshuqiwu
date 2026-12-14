@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block bodyclass %}home{% endblock %}
+{% block main %}
+<section class="hero">
+  <div class="wrap hero-row">
+    <div class="hero-text">
+      <p class="eyebrow">个人博客</p>
+      <h1 class="hero-title">闻数<span>起舞</span></h1>
+      <p class="hero-sub">{{ cfg.tagline }}。读论文，看开源项目，把智能体、AI 编程和数据工程里的事讲明白。</p>
+      <div class="hero-stats">
+        <div><b>{{ new|length }}</b><span>篇文章</span></div>
+        <div><b>{{ "{:,}".format(total_up) }}</b><span>知乎赞同</span></div>
+        <div><b>{{ "{:,}".format(total_fav) }}</b><span>知乎收藏</span></div>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 320 240" class="bars">
+        {% for m in months|reverse %}{% set h = ((m[1]|length) * 172 / max_month)|round|int %}
+        <rect x="{{ loop.index0 * 25 + 12 }}" y="{{ 210 - h }}" width="16" height="{{ h }}" rx="3"/>
+        <text class="v" x="{{ loop.index0 * 25 + 20 }}" y="{{ 204 - h }}" text-anchor="middle">{{ m[1]|length }}</text>
+        <text x="{{ loop.index0 * 25 + 20 }}" y="228" text-anchor="middle">{{ m[0][5:7]|int }}</text>
+        {% endfor %}
+        <line x1="6" y1="210" x2="314" y2="210"/>
+      </svg>
+      <p class="art-cap">每月发文篇数</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap featured">
+  <h2 class="sec-title">读者收藏最多</h2>
+  <ol class="feat-grid">
+  {% for p in featured %}
+    <li><a href="{{ root }}{{ p.path }}">
+      <span class="feat-rank">{{ loop.index }}</span>
+      <span class="feat-title">{{ p.title }}</span>
+      <span class="feat-stat">收藏 {{ "{:,}".format(p.fav) }} · 赞同 {{ "{:,}".format(p.up) }}</span>
+    </a></li>
+  {% endfor %}
+  </ol>
+</section>
+
+<section class="wrap listing">
+  <div class="list-head">
+    <h2 class="sec-title">全部文章</h2>
+    <label class="search"><span class="sr">搜索</span>
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="q" type="search" placeholder="搜索标题和摘要" autocomplete="off">
+    </label>
+  </div>
+  <div class="filters" role="toolbar" aria-label="按专题筛选">
+    <button class="filter on" data-topic="">全部 <i>{{ new|length }}</i></button>
+    {% for k, name, c in topics %}<button class="filter" data-topic="{{ k }}">{{ name }} <i>{{ c }}</i></button>{% endfor %}
+  </div>
+  <div id="results" class="results" hidden></div>
+  <div id="months">
+  {% for ym, ps in months %}
+    <section class="month" data-month="{{ ym }}">
+      <h3 class="month-title"><span>{{ ym[:4] }}</span> 年 {{ ym[5:7]|int }} 月 <i>{{ ps|length }} 篇</i></h3>
+      <ul class="post-list">
+      {% for p in ps %}{% include "_card.html" %}{% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+  </div>
+  <p class="more-old">更早的文章在 <a href="{{ root }}old/">旧文（2019–2020，{{ n_old }} 篇）</a>。</p>
+</section>
+{% endblock %}
