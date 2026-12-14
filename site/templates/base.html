@@ -11,7 +11,7 @@
 <meta property="og:title" content="{{ page_title or cfg.title }}">
 <link rel="icon" href="{{ root }}assets/seal.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="{{ cfg.title }}" href="{{ root }}feed.xml">
-<link rel="stylesheet" href="{{ root }}assets/style.css">
+<link rel="stylesheet" href="{{ root }}assets/style.css?v={{ av }}">
 {% block head %}{% endblock %}
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -47,7 +47,7 @@
     </span>
   </div>
 </footer>
-<script src="{{ root }}assets/app.js" defer></script>
+<script src="{{ root }}assets/app.js?v={{ av }}" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>
