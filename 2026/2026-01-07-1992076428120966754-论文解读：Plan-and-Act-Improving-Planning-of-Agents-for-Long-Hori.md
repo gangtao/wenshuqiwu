@@ -8,18 +8,18 @@
 
 ## Plan-and-Act：规划与执行分离的长周期任务Agent新范式
 
-论文地址：[Plan-and-Act: Improving Planning of Agents for Long-Horizon Tasks](https://link.zhihu.com/?target=https%3A//arxiv.org/abs/2503.09572)
+论文地址：[Plan-and-Act: Improving Planning of Agents for Long-Horizon Tasks](https://arxiv.org/abs/2503.09572)
 
 本论文主要研究关注在**长周期任务 Agent**，长周期任务 Agent 是指需要执行**多个连续步骤**（通常 5-50+ 步）才能完成目标的智能体。与单轮问答或简单工具调用不同，这类 Agent 需要持续追踪目标、理解中间状态、适应动态变化。
 
 以下是几个典型类别和具体例子：
 
-1. **Web 自动化 Agent **这是目前研究最活跃的领域。任务如"在电商网站找到评分最高且价格低于 $50 的蓝牙耳机并下单"，需要搜索、筛选、比较、加购、填写地址、支付等 10-20 步操作。代表性项目包括 WebArena（论文使用的评测基准）、Browser Use、Playwright MCP 等。Claude 的 Computer Use 也属于这一类。
-2. **代码开发 Agent **完成一个完整的开发任务，如"给这个 Flask 应用添加用户认证功能"，需要理解现有代码结构、创建多个文件、修改配置、编写测试、调试错误。典型步骤可能超过 30 步。代表项目有 Claude Code（你应该在用）、Cursor Agent、Devin、OpenHands（原 OpenDevin）等。
-3. **数据分析 Agent **任务如"分析这份销售数据，找出 Q3 下滑的原因并生成报告"，需要数据清洗、探索性分析、假设验证、可视化、报告撰写等多阶段工作。代表性的有 Code Interpreter 类工具、Julius AI、各种 Data Agent 框架。
-4. **研究 Agent **Deep Research 类产品属于这个范畴。任务如"调研 Rust 流处理框架的技术对比"，需要搜索多个来源、阅读理解、交叉验证、信息综合、结构化输出，往往涉及数十次工具调用。Perplexity Pro、Gemini Deep Research、Claude 的 Research 功能都是例子。
-5. **工作流自动化 Agent **企业场景中的复杂流程自动化，如"处理新员工入职：创建邮箱账号、分配权限、添加到相关 Slack 频道、发送欢迎邮件、更新 HR 系统"。这类任务需要跨多个系统协调操作。n8n、Zapier 的 AI 功能、Microsoft Copilot Studio 在往这个方向发展。
-6. **游戏/模拟环境 Agent **在 Minecraft、模拟城市等环境中完成复杂目标，如"收集材料并建造一座房子"。这类任务步骤极多（可能上百步），且需要处理高度动态的环境。学术上的 MineDojo、STEVE-1，以及各类游戏 AI 研究属于这个类别。
+1. **Web 自动化 Agent**这是目前研究最活跃的领域。任务如"在电商网站找到评分最高且价格低于 $50 的蓝牙耳机并下单"，需要搜索、筛选、比较、加购、填写地址、支付等 10-20 步操作。代表性项目包括 WebArena（论文使用的评测基准）、Browser Use、Playwright MCP 等。Claude 的 Computer Use 也属于这一类。
+2. **代码开发 Agent**完成一个完整的开发任务，如"给这个 Flask 应用添加用户认证功能"，需要理解现有代码结构、创建多个文件、修改配置、编写测试、调试错误。典型步骤可能超过 30 步。代表项目有 Claude Code（你应该在用）、Cursor Agent、Devin、OpenHands（原 OpenDevin）等。
+3. **数据分析 Agent**任务如"分析这份销售数据，找出 Q3 下滑的原因并生成报告"，需要数据清洗、探索性分析、假设验证、可视化、报告撰写等多阶段工作。代表性的有 Code Interpreter 类工具、Julius AI、各种 Data Agent 框架。
+4. **研究 Agent**Deep Research 类产品属于这个范畴。任务如"调研 Rust 流处理框架的技术对比"，需要搜索多个来源、阅读理解、交叉验证、信息综合、结构化输出，往往涉及数十次工具调用。Perplexity Pro、Gemini Deep Research、Claude 的 Research 功能都是例子。
+5. **工作流自动化 Agent**企业场景中的复杂流程自动化，如"处理新员工入职：创建邮箱账号、分配权限、添加到相关 Slack 频道、发送欢迎邮件、更新 HR 系统"。这类任务需要跨多个系统协调操作。n8n、Zapier 的 AI 功能、Microsoft Copilot Studio 在往这个方向发展。
+6. **游戏/模拟环境 Agent**在 Minecraft、模拟城市等环境中完成复杂目标，如"收集材料并建造一座房子"。这类任务步骤极多（可能上百步），且需要处理高度动态的环境。学术上的 MineDojo、STEVE-1，以及各类游戏 AI 研究属于这个类别。
 
 Plan-and-Act通过将高层规划与低层执行解耦，在WebArena-Lite上达到57.58%成功率，超越前SOTA WebRL的49.1%，成为长周期任务Agent的新基准。 该框架的核心洞见是：当单一模型同时处理全局规划和具体动作时，会面临严重的认知过载，导致决策质量下降。通过引入独立的Planner和Executor模块，配合动态重规划机制，Plan-and-Act让Agent能够像人类一样”先想清楚做什么，再专注于怎么做”。这项来自UC Berkeley的研究发表于ICML 2025，为Agent开发者提供了一套可复制的架构模式和数据生成方案。
 
@@ -31,9 +31,9 @@ Plan-and-Act通过将高层规划与低层执行解耦，在WebArena-Lite上达�
 
 长周期任务（如”在电商网站找到最便宜的特定商品并下单”）要求Agent完成**8-15个连续步骤**，期间需要持续追踪目标、理解中间状态、适应动态变化。现有主流方案在这类任务上普遍表现不好，原因可归结为三点。
 
-**认知过载是核心瓶颈。** [ReAct](https://link.zhihu.com/?target=https%3A//arxiv.org/abs/2210.03629)等单模型框架要求LLM在每一步同时思考”我现在在哪”“我的最终目标是什么”“下一步具体做什么”。随着任务推进，上下文窗口不断膨胀，模型注意力被稀释，早期制定的策略容易被”遗忘”。论文数据显示，零样本LLaMA-3.3-70B在WebArena-Lite上仅有**9.85%**成功率，即便使用GPT-4o也只有**13.9%**。
+**认知过载是核心瓶颈。** [ReAct](https://arxiv.org/abs/2210.03629)等单模型框架要求LLM在每一步同时思考”我现在在哪”“我的最终目标是什么”“下一步具体做什么”。随着任务推进，上下文窗口不断膨胀，模型注意力被稀释，早期制定的策略容易被”遗忘”。论文数据显示，零样本LLaMA-3.3-70B在WebArena-Lite上仅有**9.85%**成功率，即便使用GPT-4o也只有**13.9%**。
 
-**缺乏显式规划能力。** [Chain-of-Thought](https://link.zhihu.com/?target=https%3A//arxiv.org/abs/2201.11903)提供了推理能力但无法与环境交互；ReAct虽然结合了推理和行动，但每一步都是”反应式”决策，缺乏全局视角。[Tree of Thoughts](https://link.zhihu.com/?target=https%3A//arxiv.org/abs/2305.10601)通过搜索提供了探索能力，但计算开销极高且不适应动态环境。这些框架的共同问题是**规划与执行紧耦合**——没有独立的”思考全局”阶段。
+**缺乏显式规划能力。** [Chain-of-Thought](https://arxiv.org/abs/2201.11903)提供了推理能力但无法与环境交互；ReAct虽然结合了推理和行动，但每一步都是”反应式”决策，缺乏全局视角。[Tree of Thoughts](https://arxiv.org/abs/2305.10601)通过搜索提供了探索能力，但计算开销极高且不适应动态环境。这些框架的共同问题是**规划与执行紧耦合**——没有独立的”思考全局”阶段。
 
 **错误传播难以纠正。** 在ReAct循环中，早期一个错误决策会影响后续所有步骤。Reflexion通过多轮尝试和自我反思来改进，但这意味着需要多次完整执行任务，效率低下且依赖模型的自我评估能力。
 
@@ -45,7 +45,12 @@ Plan-and-Act通过将高层规划与低层执行解耦，在WebArena-Lite上达�
 
 Plan-and-Act的核心架构极其简洁：**Planner**接收用户查询和初始状态，生成结构化的高层计划；**Executor**接收计划和当前环境状态，输出具体动作。这种分离带来三个关键优势：
 
-维度PlannerExecutor职责分解目标、制定策略执行具体交互（点击、输入等）输入用户查询 + 初始HTML计划 + 当前HTML + 历史轨迹输出结构化步骤列表单个环境动作认知负载专注全局策略专注即时执行
+| 维度 | Planner | Executor |
+|---|---|---|
+| 职责 | 分解目标、制定策略 | 执行具体交互（点击、输入等） |
+| 输入 | 用户查询 + 初始HTML | 计划 + 当前HTML + 历史轨迹 |
+| 输出 | 结构化步骤列表 | 单个环境动作 |
+| 认知负载 | 专注全局策略 | 专注即时执行 |
 
 Planner的输出格式经过精心设计。每个步骤包含**Reasoning**（为什么需要这步）和**Step**（具体要做什么），例如：”Reasoning: 需要先登录才能访问用户设置；Step: 使用已保存的凭据登录系统”。这种格式确保计划既有可解释性，又能为Executor提供足够的指导。
 
@@ -77,7 +82,7 @@ ReAct通过`Thought → Action → Observation`循环实现推理与行动的交
 
 Plan-and-Act的关键差异：Planner在执行前生成完整计划，Executor只需遵循计划执行，认知负载被显式分解。
 
-![](images/1992076428120966754/02.jpg)
+![source ：https://mlpills.substack.com/p/diy-14-step-by-step-implementation](images/1992076428120966754/02.jpg)
 
 *source ：https://mlpills.substack.com/p/diy-14-step-by-step-implementation*
 
@@ -87,7 +92,7 @@ ToT将问题求解建模为树搜索，通过生成多个候选思考、LLM自�
 
 Plan-and-Act选择了更务实的路线：单一计划路径 + 动态重规划，而非穷举式搜索。
 
-![](images/1992076428120966754/03.jpg)
+![source ：https://www.ibm.com/think/topics/tree-of-thoughts](images/1992076428120966754/03.jpg)
 
 *source ：https://www.ibm.com/think/topics/tree-of-thoughts*
 
@@ -97,7 +102,7 @@ Reflexion通过自我反思实现”语言化的强化学习”，在ALFWorld上
 
 Plan-and-Act的优势：通过预先规划减少执行中的错误，而非事后反思纠正。
 
-![](images/1992076428120966754/04.jpg)
+![source ：https://blog.langchain.com/reflection-agents/](images/1992076428120966754/04.jpg)
 
 *source ：https://blog.langchain.com/reflection-agents/*
 
@@ -107,13 +112,20 @@ AutoGPT是最早尝试”任务分解 + 自主执行”的实际应用，概念�
 
 Plan-and-Act的创新：通过合成数据专门训练Planner的规划能力，并使用独立模型分工。
 
-![](images/1992076428120966754/05.jpg)
+![soure ：https://writesonic.com/blog/what-is-autogpt](images/1992076428120966754/05.jpg)
 
 *soure ：https://writesonic.com/blog/what-is-autogpt*
 
 ### 核心差异
 
-框架规划方式计划-执行分离动态适应WebArena-LiteReAct隐式/逐步❌⚠️ 有限~10-15%ToT搜索式❌❌-Reflexion迭代反思⚠️ 部分✅-AutoGPT动态生成⚠️ 概念上⚠️-WebRLRL训练❌⚠️49.1%Plan-and-Act显式规划✅✅57.58%
+| 框架 | 规划方式 | 计划-执行分离 | 动态适应 | WebArena-Lite |
+|---|---|---|---|---|
+| ReAct | 隐式/逐步 | ❌ | ⚠️ 有限 | ~10-15% |
+| ToT | 搜索式 | ❌ | ❌ | - |
+| Reflexion | 迭代反思 | ⚠️ 部分 | ✅ | - |
+| AutoGPT | 动态生成 | ⚠️ 概念上 | ⚠️ | - |
+| WebRL | RL训练 | ❌ | ⚠️ | 49.1% |
+| Plan-and-Act | 显式规划 | ✅ | ✅ | 57.58% |
 
 ---
 

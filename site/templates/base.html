@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if page_title %}{{ page_title }} · {% endif %}{{ cfg.title }}</title>
+<meta name="description" content="{% block desc %}{{ cfg.description }}{% endblock %}">
+<meta name="theme-color" content="#f6f2ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16171a" media="(prefers-color-scheme: dark)">
+<meta property="og:site_name" content="{{ cfg.title }}">
+<meta property="og:title" content="{{ page_title or cfg.title }}">
+<link rel="icon" href="{{ root }}assets/seal.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="{{ cfg.title }}" href="{{ root }}feed.xml">
+<link rel="stylesheet" href="{{ root }}assets/style.css">
+{% block head %}{% endblock %}
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="{{ root }}" aria-label="{{ cfg.title }} 首页">
+      <img class="seal" src="{{ root }}assets/seal.svg" alt="" width="34" height="34">
+      <span class="brand-name">{{ cfg.title }}</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="{{ root }}">文章</a>
+      <a href="{{ root }}archive/">归档</a>
+      <a href="{{ root }}old/">旧文</a>
+      <a href="{{ root }}about/">关于</a>
+      <button class="theme-btn" type="button" aria-label="切换深浅色" title="切换深浅色">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+{% block main %}{% endblock %}
+</main>
+<footer class="site-foot">
+  <div class="wrap foot-row">
+    <span>© {{ year }} {{ cfg.title }} · {{ cfg.tagline }}</span>
+    <span class="foot-links">
+      <a href="{{ cfg.zhihu }}" target="_blank" rel="noopener">知乎</a>
+      <a href="{{ cfg.github }}" target="_blank" rel="noopener">GitHub</a>
+      <a href="{{ root }}feed.xml">RSS</a>
+    </span>
+  </div>
+</footer>
+<script src="{{ root }}assets/app.js" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

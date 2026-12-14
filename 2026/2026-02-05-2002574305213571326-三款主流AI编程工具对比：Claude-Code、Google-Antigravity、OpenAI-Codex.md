@@ -6,7 +6,7 @@
 
 ---
 
-如果你是个人开发者，2026年想挑一款AI编程工具来提效，这三个名字会出现在你面前：[Claude Code](https://link.zhihu.com/?target=https%3A//code.claude.com/docs/en/overview)、[Google Antigravity](https://link.zhihu.com/?target=https%3A//antigravity.google/) 和 [OpenAI Codex](https://link.zhihu.com/?target=https%3A//openai.com/codex/)。 它们都很强，但差别很大——有的走”极客命令行”路线，有的主打”全自动AI代理”，还有的靠”并行任务处理”出圈。这篇文章帮你把它们掰开揉碎了看清楚，找到最适合你的那一款。
+如果你是个人开发者，2026年想挑一款AI编程工具来提效，这三个名字会出现在你面前：[Claude Code](https://code.claude.com/docs/en/overview)、[Google Antigravity](https://antigravity.google/) 和 [OpenAI Codex](https://openai.com/codex/)。 它们都很强，但差别很大——有的走”极客命令行”路线，有的主打”全自动AI代理”，还有的靠”并行任务处理”出圈。这篇文章帮你把它们掰开揉碎了看清楚，找到最适合你的那一款。
 
 先说结论：没有”最好的”，只有”最适合你的”。预算紧、想白嫖顶级模型？选Antigravity。喜欢终端、要深度理解代码库？选Claude Code。后端开发为主、想批量处理任务？选Codex。下面我们展开看一下。
 
@@ -61,7 +61,12 @@ irm https://claude.ai/install.ps1 | iex
 
 ### 收费怎么样
 
-计划价格适合谁Pro$20/月入门尝鲜，轻度使用Max 5x$100/月专业开发，中度使用Max 20x$200/月重度用户，全天候编码API按量付费企业或需要精细控制成本
+| 计划 | 价格 | 适合谁 |
+|---|---|---|
+| Pro | $20/月 | 入门尝鲜，轻度使用 |
+| Max 5x | $100/月 | 专业开发，中度使用 |
+| Max 20x | $200/月 | 重度用户，全天候编码 |
+| API | 按量付费 | 企业或需要精细控制成本 |
 
 注意：免费版不能用Claude Code，至少得Pro起步。
 
@@ -83,19 +88,19 @@ Antigravity走的是"Agent-First"路线，意思是AI不只是帮你写代码，
 
 ### 怎么用
 
-Antigravity是个桌面应用，基于VS Code深度修改。下载安装后可以导入你现有的VS Code设置和快捷键，上手很快。 支持Mac、Windows、Linux，推荐16GB内存。 
+Antigravity是个桌面应用，基于VS Code深度修改。下载安装后可以导入你现有的VS Code设置和快捷键，上手很快。 支持Mac、Windows、Linux，推荐16GB内存。
 
 它内置了一堆AI模型任你选：
 
 - Gemini 3 Pro/Flash/Deep Think（Google自家的）
 - Claude Sonnet 4.5 / Opus 4.5（Anthropic的，免费用！）
-- GPT-OSS-120B（OpenAI开源版） 
+- GPT-OSS-120B（OpenAI开源版）
 
 编程语言支持很全面，Python、JS、TS、Java、Go、Rust都没问题。
 
 ### 优点在哪
 
-**性价比无敌**。Preview期间免费获得Claude Opus 4.5——这模型在SWE-bench测试拿了 **80.9%** 的准确率，是目前行业最高的。单独订阅要一两百美金一个月，这儿能白嫖。 
+**性价比无敌**。Preview期间免费获得Claude Opus 4.5——这模型在SWE-bench测试拿了 **80.9%** 的准确率，是目前行业最高的。单独订阅要一两百美金一个月，这儿能白嫖。
 
 多代理并行工作是真生产力倍增器。 有用户说"7天内把脑海里的项目从0做到100%"。浏览器测试功能对做Web开发的特别有用，不用再手动点来点去验证功能。
 
@@ -107,13 +112,17 @@ VS Code基础意味着学习成本低，现有的开发习惯基本可以平移�
 
 生态是个问题：用的是OpenVSX扩展市场，不是微软官方的。很多常用扩展找不到或者版本老旧。如果你重度依赖某些VS Code插件，先确认一下能不能用。
 
-**企业别急着上**：没有SOC 2认证，没有IP赔偿，代码会传到云端处理。Preview版不适合处理商业机密。 
+**企业别急着上**：没有SOC 2认证，没有IP赔偿，代码会传到云端处理。Preview版不适合处理商业机密。
 
 ### 收费怎么样
 
-计划价格说明个人版免费Preview期间全功能开放Google AI Pro$20/月更高配额，每5小时刷新Google AI Ultra$250/月最高配额，重度用户专属
+| 计划 | 价格 | 说明 |
+|---|---|---|
+| 个人版 | 免费 | Preview期间全功能开放 |
+| Google AI Pro | $20/月 | 更高配额，每5小时刷新 |
+| Google AI Ultra | $250/月 | 最高配额，重度用户专属 |
 
-免费版采用周度配额制，密集使用2-3小时可能触及限制。Google没公布具体数字，但用户反馈是够一般开发用的。 
+免费版采用周度配额制，密集使用2-3小时可能触及限制。Google没公布具体数字，但用户反馈是够一般开发用的。
 
 **警告**：Preview结束后价格和政策可能变，现在白嫖要趁早。
 
@@ -137,14 +146,14 @@ Codex擅长**后端开发和批量处理**。复杂业务逻辑、API设计、�
 
 Codex提供四种用法：
 
-1. **命令行CLI**：`npm i -g @openai/codex` 安装，终端里用 
+1. **命令行CLI**：`npm i -g @openai/codex` 安装，终端里用
 2. **IDE插件**：VS Code、Cursor、Windsurf都支持
-3. **Web版**：[http://chatgpt.com/codex](https://link.zhihu.com/?target=http%3A//chatgpt.com/codex)，在浏览器里用
+3. **Web版**：[http://chatgpt.com/codex](http://chatgpt.com/codex)，在浏览器里用
 4. **macOS应用**：2026年2月刚出的独立App
 
 跟GitHub集成很深，可以在PR里直接@Codex让它审查代码或做修改。
 
-语言支持方面，Python是最强的（训练数据最多），JS、TS、Go、Java、C++也都很好。 
+语言支持方面，Python是最强的（训练数据最多），JS、TS、Go、Java、C++也都很好。
 
 ### 优点
 
@@ -168,7 +177,12 @@ Codex提供四种用法：
 
 ### 收费怎么样
 
-计划价格说明Plus$20/月个人开发者首选，够用Pro$200/月重度用户，大幅扩展配额Business$25-30/人/月团队功能，共享creditsEnterprise定制合规、SSO、审计日志
+| 计划 | 价格 | 说明 |
+|---|---|---|
+| Plus | $20/月 | 个人开发者首选，够用 |
+| Pro | $200/月 | 重度用户，大幅扩展配额 |
+| Business | $25-30/人/月 | 团队功能，共享credits |
+| Enterprise | 定制 | 合规、SSO、审计日志 |
 
 用量根据任务复杂度计算，小脚本消耗少，多文件项目消耗多。选Mini模型能获得最多4倍使用量。
 
@@ -176,7 +190,16 @@ Codex提供四种用法：
 
 ## 三款工具横向对比
 
-维度Claude CodeGoogle AntigravityOpenAI Codex工作方式终端CLI为主桌面IDE应用CLI+IDE+Web+App核心优势深度代码理解多代理并行+浏览器测试后端开发+并行任务AI模型Claude全系列多家模型任选GPT-5系列起步价$20/月免费$20/月高配价$200/月$250/月$200/月学习曲线陡（需终端经验）平（VS Code基础）中等稳定性稳定Preview版不稳定稳定企业合规支持暂不支持支持
+| 维度 | Claude Code | Google Antigravity | OpenAI Codex |
+|---|---|---|---|
+| 工作方式 | 终端CLI为主 | 桌面IDE应用 | CLI+IDE+Web+App |
+| 核心优势 | 深度代码理解 | 多代理并行+浏览器测试 | 后端开发+并行任务 |
+| AI模型 | Claude全系列 | 多家模型任选 | GPT-5系列 |
+| 起步价 | $20/月 | 免费 | $20/月 |
+| 高配价 | $200/月 | $250/月 | $200/月 |
+| 学习曲线 | 陡（需终端经验） | 平（VS Code基础） | 中等 |
+| 稳定性 | 稳定 | Preview版不稳定 | 稳定 |
+| 企业合规 | 支持 | 暂不支持 | 支持 |
 
 ## 不同开发者怎么选
 

@@ -16,7 +16,7 @@ Agentic RAG 代表了 RAG 技术从「被动问答」到「主动推理」的根
 
 ## 论文概览：首个 Agentic RAG 系统性综述
 
-2025 年 1 月，Aditi Singh 等研究者在 arXiv 发表了《[Agentic Retrieval-Augmented Generation: A Survey on Agentic RAG](https://link.zhihu.com/?target=https%3A//arxiv.org/abs/2501.09136)》(arXiv:2501.09136)，这是该领域**首个全面系统性综述**，[GitHub 配套仓库](https://link.zhihu.com/?target=https%3A//github.com/asinghcsu/AgenticRAG-Survey)已获 **1400+ Star**，论文引用数达 **155+**。
+2025 年 1 月，Aditi Singh 等研究者在 arXiv 发表了《[Agentic Retrieval-Augmented Generation: A Survey on Agentic RAG](https://arxiv.org/abs/2501.09136)》(arXiv:2501.09136)，这是该领域**首个全面系统性综述**，[GitHub 配套仓库](https://github.com/asinghcsu/AgenticRAG-Survey)已获 **1400+ Star**，论文引用数达 **155+**。
 
 论文核心贡献包括四个方面：首先，清晰界定了 Agentic RAG 与传统 RAG 的本质区别；其次，提出了完整的架构分类体系，涵盖单代理、多代理、层级、纠正型、自适应、图增强等六大类；第三，系统总结了四大核心设计模式和五种工作流模式；最后，提供了详细的框架选型指南和未来研究方向。
 
@@ -24,7 +24,11 @@ Agentic RAG 代表了 RAG 技术从「被动问答」到「主动推理」的根
 
 传统 RAG 采用**静态流水线**架构：用户查询 → 向量检索 → 上下文拼接 → LLM 生成。这种「一次检索、一次生成」的模式存在三个致命缺陷：
 
-局限性具体表现影响静态工作流无法根据查询复杂度调整策略简单问题过度检索，复杂问题检索不足单轮检索缺乏迭代优化能力无法处理多跳推理和复杂关联无自我验证无法评估检索质量和生成准确性幻觉问题难以自动修正
+| 局限性 | 具体表现 | 影响 |
+|---|---|---|
+| 静态工作流 | 无法根据查询复杂度调整策略 | 简单问题过度检索，复杂问题检索不足 |
+| 单轮检索 | 缺乏迭代优化能力 | 无法处理多跳推理和复杂关联 |
+| 无自我验证 | 无法评估检索质量和生成准确性 | 幻觉问题难以自动修正 |
 
 传统 RAG 就像在图书馆按清单找书的图书管理员；Agentic RAG 则像拥有智能手机、能上网搜索、能打电话求助专家的研究员。
 
@@ -302,7 +306,13 @@ def rewrite_question(state: MessagesState):
 
 了解不同框架的特点有助于选择最适合项目的技术栈。
 
-特性LangChain/LangGraphLlamaIndexAutoGenCrewAI核心范式状态图 + 工具调用查询引擎 + 代理多代理对话Crew 协作学习曲线中等中等中等较低灵活性极高高高中等RAG 集成需手动构建原生支持RetrieveUserProxyAgentRagTool最佳场景复杂工作流文档问答/多文档企业级多代理团队协作任务
+| 特性 | LangChain/LangGraph | LlamaIndex | AutoGen | CrewAI |
+|---|---|---|---|---|
+| 核心范式 | 状态图 + 工具调用 | 查询引擎 + 代理 | 多代理对话 | Crew 协作 |
+| 学习曲线 | 中等 | 中等 | 中等 | 较低 |
+| 灵活性 | 极高 | 高 | 高 | 中等 |
+| RAG 集成 | 需手动构建 | 原生支持 | RetrieveUserProxyAgent | RagTool |
+| 最佳场景 | 复杂工作流 | 文档问答/多文档 | 企业级多代理 | 团队协作任务 |
 
 ### LangGraph 状态图实现示例
 
@@ -340,7 +350,12 @@ result = app.invoke({"messages": [user_query]})
 
 ### 实时 RAG 架构演进
 
-特性传统批量 RAG实时流式 RAG更新频率每小时/每天持续（秒到毫秒级）架构模式拉取式批处理推送式事件流数据新鲜度滞后数小时近实时（分钟）适用场景静态文档客服、监控、金融
+| 特性 | 传统批量 RAG | 实时流式 RAG |
+|---|---|---|
+| 更新频率 | 每小时/每天 | 持续（秒到毫秒级） |
+| 架构模式 | 拉取式批处理 | 推送式事件流 |
+| 数据新鲜度 | 滞后数小时 | 近实时（分钟） |
+| 适用场景 | 静态文档 | 客服、监控、金融 |
 
 ### 事件驱动 RAG 架构
 
@@ -424,7 +439,13 @@ def freshness_aware_retrieval(query, half_life_days=14):
 
 ### Proton 核心能力
 
-能力描述流式 ETL实时数据清洗、转换、路由时间窗口Tumble/Hop/Session 窗口聚合流式 JOIN多流关联、流与维表关联CDC 支持原生 Changelog/Versioned StreamPython UDF嵌入式 Python 函数（支持 ML 模型）
+| 能力 | 描述 |
+|---|---|
+| 流式 ETL | 实时数据清洗、转换、路由 |
+| 时间窗口 | Tumble/Hop/Session 窗口聚合 |
+| 流式 JOIN | 多流关联、流与维表关联 |
+| CDC 支持 | 原生 Changelog/Versioned Stream |
+| Python UDF | 嵌入式 Python 函数（支持 ML 模型） |
 
 ### 性能优势
 
@@ -677,7 +698,13 @@ GROUP BY device_id, region, window_end;
 
 ### 主要挑战
 
-挑战解决方案嵌入延迟批量处理、并行计算、边缘部署轻量模型API 成本语义哈希检测有意义变更，减少 40-60% 调用索引一致性确保删除传播、定期清理孤立嵌入多代理协调合理的层级结构、明确的责任边界幻觉风险代理自验证、人工兜底、引用溯源
+| 挑战 | 解决方案 |
+|---|---|
+| 嵌入延迟 | 批量处理、并行计算、边缘部署轻量模型 |
+| API 成本 | 语义哈希检测有意义变更，减少 40-60% 调用 |
+| 索引一致性 | 确保删除传播、定期清理孤立嵌入 |
+| 多代理协调 | 合理的层级结构、明确的责任边界 |
+| 幻觉风险 | 代理自验证、人工兜底、引用溯源 |
 
 ---
 
