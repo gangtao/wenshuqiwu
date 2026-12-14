@@ -14,15 +14,7 @@
       </div>
     </div>
     <div class="hero-art" aria-hidden="true">
-      <svg viewBox="0 0 320 240" class="bars">
-        {% for m in months|reverse %}{% set h = ((m[1]|length) * 172 / max_month)|round|int %}
-        <rect x="{{ loop.index0 * 25 + 12 }}" y="{{ 210 - h }}" width="16" height="{{ h }}" rx="3"/>
-        <text class="v" x="{{ loop.index0 * 25 + 20 }}" y="{{ 204 - h }}" text-anchor="middle">{{ m[1]|length }}</text>
-        <text x="{{ loop.index0 * 25 + 20 }}" y="228" text-anchor="middle">{{ m[0][5:7]|int }}</text>
-        {% endfor %}
-        <line x1="6" y1="210" x2="314" y2="210"/>
-      </svg>
-      <p class="art-cap">每月发文篇数</p>
+      <canvas id="hero-canvas" title="点一下可以暂停或继续"></canvas>
     </div>
   </div>
 </section>
@@ -66,3 +58,4 @@
   <p class="more-old">更早的文章在 <a href="{{ root }}old/">旧文（2019–2020，{{ n_old }} 篇）</a>。</p>
 </section>
 {% endblock %}
+{% block scripts %}<script src="{{ root }}assets/hero.js" defer></script>{% endblock %}

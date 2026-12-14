@@ -43,13 +43,9 @@ img{max-width:100%;height:auto}
 .hero-stats div{display:flex;flex-direction:column}
 .hero-stats b{font:700 30px/1.1 var(--serif);font-variant-numeric:tabular-nums}
 .hero-stats span{font-size:13px;color:var(--muted);letter-spacing:.1em}
-.hero-art{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 8px;box-shadow:var(--shadow)}
-.bars rect{fill:var(--teal);opacity:.85}
-.bars rect:last-of-type{fill:var(--accent)}
-.bars text.v{fill:var(--ink2);font-size:10.5px}
-.bars text{fill:var(--muted);font-size:11px;font-family:var(--sans)}
-.bars line{stroke:var(--line);stroke-width:1.5}
-.art-cap{margin:2px 0 4px;text-align:center;color:var(--muted);font-size:13px}
+.hero-art{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow)}
+#hero-canvas{display:block;width:100%;aspect-ratio:5/4;cursor:pointer}
+#hero-canvas.paused{opacity:.75}
 
 /* 区块标题 */
 .sec-title{font:700 22px/1.3 var(--serif);margin:0 0 18px;display:flex;align-items:center;gap:10px}
