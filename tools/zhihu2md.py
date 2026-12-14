@@ -2,13 +2,15 @@
 """把知乎 CLI 下载的文章原始 JSON（me content 的返回）转成 Markdown。
 
 用法：python3 tools/zhihu2md.py <raw/content 目录> <list.json> <输出目录，如 2026/>
+      python3 tools/zhihu2md.py <raw/content 目录> <list.json> <仓库根目录> --by-year --images <图片目录>
+      （第二种按发表年份分到 <年份>/，复制图片，并生成每年的 index.md；还没下载全文的文章会跳过）
 
 - 输出文件名、开头信息块与 2026/ 下已有文件一致，正文重新从 HTML 转换，
   保留表格、代码块语言、公式（$...$ / $$...$$）、图注和外链。
 - 图片按正文中出现的顺序对应 images/<文章id>/NN.xxx（已下载的本地文件）；
   本地没有的保留原链接。
 """
-import json, os, re, sys, urllib.parse
+import json, os, re, shutil, sys, urllib.parse
 from datetime import datetime, timezone, timedelta
 from bs4 import BeautifulSoup, NavigableString, Tag
 
@@ -23,8 +25,9 @@ def esc_cell(s):
     return s.replace('|', '\\|').replace('\n', '<br>').strip()
 
 class Conv:
-    def __init__(self, local_imgs):
+    def __init__(self, local_imgs, by_url=None):
         self.local = local_imgs  # {index: relpath}
+        self.byurl = by_url or {}  # {原图链接: relpath}，有它就按链接对应
         self.img_i = 0
 
     def inline(self, node):
@@ -78,7 +81,8 @@ class Conv:
                 return f'\n\n$$\n{tex}\n$$\n\n'
             return f'${tex}$'
         self.img_i += 1
-        src = self.local.get(self.img_i) or n.get('data-original') or n.get('src') or ''
+        hit = next((self.byurl[n.get(k)] for k in ('data-original', 'data-actualsrc', 'src') if n.get(k) in self.byurl), None)
+        src = hit or self.local.get(self.img_i) or n.get('data-original') or n.get('src') or ''
         return f'![]({src})'
 
     def block(self, node, depth=0):
@@ -177,35 +181,73 @@ class Conv:
         return '\n'.join(out)
 
 
-def main(raw_dir, list_json, out_dir):
+def fname_for(it, aid):
+    """日期-文章id-标题.md；标题去掉文件名里不能用的字符，空白换成 -，最多 60 字"""
+    date = datetime.fromtimestamp(it['CreatedAt'], BJ).strftime('%Y-%m-%d')
+    t = re.sub(r'[\\/:*?"<>|]', '', it['Title']).strip()
+    return f"{date}-{aid}-{re.sub(r'\s+', '-', t)[:60]}.md"
+
+def write_index(out_dir, year, rows, total):
+    rows.sort(key=lambda r: -r[0]['CreatedAt'])
+    with open(os.path.join(out_dir, 'index.md'), 'w', encoding='utf-8') as f:
+        f.write(f"# 知乎文章 {year}\n\n共 {total} 篇（列表），已下载 {len(rows)} 篇。数据取自 {datetime.now(BJ).strftime('%Y-%m-%d')}。\n\n")
+        f.write('| 日期 | 标题 | 本地文件 | 赞同 | 收藏 |\n|---|---|---|---|---|\n')
+        for it, fname in rows:
+            date = datetime.fromtimestamp(it['CreatedAt'], BJ).strftime('%Y-%m-%d')
+            f.write(f"| {date} | [{it['Title'].replace('|', '｜')}]({it['Url']}) | [md](<{fname}>) | {it['LikeCount']} | {it['FavoriteCount']} |\n")
+
+def main(raw_dir, list_json, out_dir, by_year=False, img_src=None):
+    """by_year：out_dir 是仓库根目录，每篇按发表年份放进 <年份>/，并生成 <年份>/index.md。
+    img_src：下载脚本存图片的目录（<img_src>/<文章id>/NN.xxx 加 manifest.json），会复制到 <年份>/images/<文章id>/。"""
     items = json.load(open(list_json, encoding='utf-8'))
-    existing = {f.split('-')[3]: f for f in os.listdir(out_dir) if f.endswith('.md') and f[:4].isdigit()}
-    n = 0
+    n = missing = 0
+    per_year, totals = {}, {}
     for it in items:
         aid = it['Url'].rstrip('/').split('/')[-1]
-        d = json.load(open(os.path.join(raw_dir, aid + '.json'), encoding='utf-8'))['Data']
-        imgdir = os.path.join(out_dir, 'images', aid)
+        year = datetime.fromtimestamp(it['CreatedAt'], BJ).strftime('%Y')
+        totals[year] = totals.get(year, 0) + 1
+        odir = os.path.join(out_dir, year) if by_year else out_dir
+        raw = os.path.join(raw_dir, aid + '.json')
+        if not os.path.exists(raw):
+            missing += 1
+            continue
+        os.makedirs(odir, exist_ok=True)
+        d = json.load(open(raw, encoding='utf-8'))['Data']
+        imgdir = os.path.join(odir, 'images', aid)
+        byurl = {}
+        src = os.path.join(img_src, aid) if img_src else None
+        if src and os.path.isdir(src):
+            os.makedirs(imgdir, exist_ok=True)
+            for f in os.listdir(src):
+                if f == 'manifest.json':
+                    byurl = {u: f'images/{aid}/{fn}' for u, fn in json.load(open(os.path.join(src, f), encoding='utf-8')).items()}
+                else:
+                    shutil.copyfile(os.path.join(src, f), os.path.join(imgdir, f))
         local = {}
         if os.path.isdir(imgdir):
             for f in os.listdir(imgdir):
                 stem = f.split('.')[0]
                 if stem.isdigit():
                     local[int(stem)] = f'images/{aid}/{f}'
-        conv = Conv(local)
+        conv = Conv({} if byurl else local, byurl)
         soup = BeautifulSoup(d['Body'], 'lxml')
         body = conv.block(soup.body or soup)
         body = re.sub(r'\n{3,}', '\n\n', body).strip()
         date = datetime.fromtimestamp(it['CreatedAt'], BJ).strftime('%Y-%m-%d')
         head = (f"# {d['Title']}\n\n- 链接：{it['Url']}\n- 发表日期：{date}\n"
                 f"- 赞同：{it['LikeCount']}　收藏：{it['FavoriteCount']}　评论：{it['CommentCount']}\n\n---\n\n")
-        fname = existing.get(aid)
-        if not fname:
-            print('no existing file for', aid, file=sys.stderr)
-            continue
-        with open(os.path.join(out_dir, fname), 'w', encoding='utf-8') as f:
+        existing = {f.split('-')[3]: f for f in os.listdir(odir) if f.endswith('.md') and f[:4].isdigit()}
+        fname = existing.get(aid) or fname_for(it, aid)
+        with open(os.path.join(odir, fname), 'w', encoding='utf-8') as f:
             f.write(head + body + '\n')
+        per_year.setdefault(year, []).append((it, fname))
         n += 1
-    print('converted', n)
+    if by_year:
+        for year, rows in per_year.items():
+            write_index(os.path.join(out_dir, year), year, rows, totals[year])
+    print('converted', n, '| not downloaded yet', missing)
 
 if __name__ == '__main__':
-    main(*sys.argv[1:4])
+    a = sys.argv[1:]
+    img = a[a.index('--images') + 1] if '--images' in a else None
+    main(a[0], a[1], a[2], by_year='--by-year' in a, img_src=img)
