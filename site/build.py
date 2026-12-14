@@ -293,8 +293,7 @@ def main():
 
     write('index.html', env.get_template('index.html').render(
         root='./', new=new, months=months, featured=featured, topics=topic_counts,
-        total_up=total_up, total_fav=total_fav, n_old=len(old), page_title=None,
-        max_month=max(len(ps) for _, ps in months)))
+        total_up=total_up, total_fav=total_fav, n_old=len(old), page_title=None))
     write('old/index.html', env.get_template('old.html').render(
         root='../', old=old, page_title='旧文（2019–2020）'))
     write('archive/index.html', env.get_template('archive.html').render(
