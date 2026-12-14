@@ -9,6 +9,7 @@
     python3 site/build.py
     python3 -m http.server -d _site 8000
 """
+import hashlib
 import html
 import json
 import os
@@ -19,6 +20,7 @@ from datetime import datetime, timezone
 from email.utils import format_datetime
 
 import markdown
+import pygments
 from jinja2 import Environment, FileSystemLoader
 from pygments.formatters import HtmlFormatter
 
@@ -241,12 +243,22 @@ def copy_images(post):
                     shutil.copy2(s, t)
 
 
+def asset_version():
+    """样式和脚本地址后面的版本号：这些文件的内容一变它就变，浏览器不会沿用缓存里的旧文件。"""
+    h = hashlib.sha1()
+    for name in ('style.css', 'app.js', 'hero.js'):
+        with open(os.path.join(SITE, 'assets', name), 'rb') as f:
+            h.update(f.read())
+    h.update(pygments.__version__.encode())          # code.css 由 pygments 生成
+    return h.hexdigest()[:8]
+
+
 def main():
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
     os.makedirs(OUT)
     env = Environment(loader=FileSystemLoader(os.path.join(SITE, 'templates')), autoescape=True)
-    env.globals.update(cfg=CONFIG, site_url=SITE_URL, year=datetime.now().year)
+    env.globals.update(cfg=CONFIG, site_url=SITE_URL, year=datetime.now().year, av=asset_version())
 
     new = load_new()
     new.sort(key=lambda p: (p['date'], p['id']), reverse=True)

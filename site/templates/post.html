@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block desc %}{{ p.summary }}{% endblock %}
 {% block bodyclass %}post-page{% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ root }}assets/code.css">
+{% block head %}<link rel="stylesheet" href="{{ root }}assets/code.css?v={{ av }}">
 {% if has_math %}<link rel="stylesheet" href="{{ root }}assets/katex/katex.min.css">{% endif %}{% endblock %}
 {% block main %}
 <div class="progress" aria-hidden="true"><span></span></div>
