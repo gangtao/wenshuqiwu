@@ -12,12 +12,13 @@
 | `old/` | 2019–2020 年的旧文，每篇一个文件夹（`index.md` 加图片） |
 | `site/` | 网站的构建脚本、页面模板和样式 |
 | `tools/zhihu2md.py` | 把知乎 CLI 下载的文章原始数据转成 Markdown |
+| `tools/zhihu_sync.py` | 每天同步用：找出仓库里还没有的知乎文章，取全文和图片，转成 Markdown，并更新赞同收藏数 |
 | `tools/zhihu_fetch_history.py` | 用知乎 CLI 批量下载某个时间之前的全部文章和图片（在额度内，可续传） |
 | `.github/workflows/pages.yml` | 推送到 master 后自动构建并发布网站 |
 
 ## 加一篇新文章
 
-1. 用知乎 CLI 下载文章（`me content`），用 `tools/zhihu2md.py` 转成 Markdown，放进当年的目录。
+1. 在装了知乎 CLI 的电脑上运行 `python tools/zhihu_sync.py`（需要 `beautifulsoup4` 和 `lxml`）。它会找出仓库里还没有的文章，下载全文和图片，转成 Markdown 放进当年的目录，并重写当年的 `index.md`。脚本只改文件，不做 git 操作。
    文件开头保留这几行信息，网站靠它们读取标题、日期和数据：
 
    ```

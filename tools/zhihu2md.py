@@ -188,14 +188,26 @@ def fname_for(it, aid):
     t = re.sub(r'\s+', '-', t)[:60]
     return f"{date}-{aid}-{t}.md"          # 不在 f-string 里写反斜杠，旧版 Python 也能跑
 
-def write_index(out_dir, year, rows, total):
-    rows.sort(key=lambda r: -r[0]['CreatedAt'])
-    with open(os.path.join(out_dir, 'index.md'), 'w', encoding='utf-8') as f:
-        f.write(f"# 知乎文章 {year}\n\n共 {total} 篇（列表），已下载 {len(rows)} 篇。数据取自 {datetime.now(BJ).strftime('%Y-%m-%d')}。\n\n")
-        f.write('| 日期 | 标题 | 本地文件 | 赞同 | 收藏 |\n|---|---|---|---|---|\n')
-        for it, fname in rows:
-            date = datetime.fromtimestamp(it['CreatedAt'], BJ).strftime('%Y-%m-%d')
-            f.write(f"| {date} | [{it['Title'].replace('|', '｜')}]({it['Url']}) | [md](<{fname}>) | {it['LikeCount']} | {it['FavoriteCount']} |\n")
+HEAD_RE = re.compile(r'# (.+)\n\n- 链接：(\S+)\n- 发表日期：(\d{4}-\d{2}-\d{2})\n- 赞同：(\d+)　收藏：(\d+)　评论：(\d+)\n')
+
+def rebuild_index(year_dir):
+    """按目录里现有的文章重写 <年份>/index.md（标题、日期、赞同、收藏都取自每篇开头的信息块）。"""
+    rows = []
+    for f in os.listdir(year_dir):
+        if not (f.endswith('.md') and f[:4].isdigit()):
+            continue
+        m = HEAD_RE.match(open(os.path.join(year_dir, f), encoding='utf-8').read(2000))
+        if m:
+            rows.append((m.group(3), f.split('-')[3], f) + m.groups())
+    rows.sort(key=lambda r: (r[0], r[1].zfill(24)), reverse=True)
+    year = os.path.basename(os.path.normpath(year_dir))
+    with open(os.path.join(year_dir, 'index.md'), 'w', encoding='utf-8') as out:
+        out.write(f"# 知乎文章 {year}\n\n共 {len(rows)} 篇。数据取自 {datetime.now(BJ).strftime('%Y-%m-%d')}。\n\n")
+        out.write('| 日期 | 标题 | 本地文件 | 赞同 | 收藏 |\n|---|---|---|---|---|\n')
+        for date, aid, f, title, url, _, up, fav, cm in rows:
+            title = title.replace('|', '｜')
+            out.write(f"| {date} | [{title}]({url}) | [md](<{f}>) | {up} | {fav} |\n")
+    return len(rows)
 
 def main(raw_dir, list_json, out_dir, by_year=False, img_src=None):
     """by_year：out_dir 是仓库根目录，每篇按发表年份放进 <年份>/，并生成 <年份>/index.md。
@@ -244,9 +256,10 @@ def main(raw_dir, list_json, out_dir, by_year=False, img_src=None):
         per_year.setdefault(year, []).append((it, fname))
         n += 1
     if by_year:
-        for year, rows in per_year.items():
-            write_index(os.path.join(out_dir, year), year, rows, totals[year])
+        for year in per_year:
+            rebuild_index(os.path.join(out_dir, year))
     print('converted', n, '| not downloaded yet', missing)
+    return per_year
 
 if __name__ == '__main__':
     a = sys.argv[1:]
