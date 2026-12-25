@@ -1,6 +1,6 @@
 # 知乎文章 2018
 
-共 31 篇（列表），已下载 31 篇。数据取自 2026-12-15。
+共 31 篇。数据取自 2026-12-26。
 
 | 日期 | 标题 | 本地文件 | 赞同 | 收藏 |
 |---|---|---|---|---|
@@ -25,7 +25,7 @@
 | 2018-03-14 | [用Python做单变量数据集的异常点分析](https://zhuanlan.zhihu.com/p/34525309) | [md](<2018-03-14-34525309-用Python做单变量数据集的异常点分析.md>) | 10 | 21 |
 | 2018-03-06 | [用JS实现简单的神经网络算法](https://zhuanlan.zhihu.com/p/34261366) | [md](<2018-03-06-34261366-用JS实现简单的神经网络算法.md>) | 1 | 11 |
 | 2018-03-02 | [一个利用Tensorflow求解几何问题的例子](https://zhuanlan.zhihu.com/p/34156798) | [md](<2018-03-02-34156798-一个利用Tensorflow求解几何问题的例子.md>) | 5 | 7 |
-| 2018-03-02 | [Python 与 Javascript 之比较](https://zhuanlan.zhihu.com/p/34153533) | [md](<2018-03-02-34153533-Python-与-Javascript-之比较.md>) | 64 | 84 |
+| 2018-03-02 | [Python 与 Javascript 之比较](https://zhuanlan.zhihu.com/p/34153533) | [md](<2018-03-02-34153533-Python-与-Javascript-之比较.md>) | 65 | 84 |
 | 2018-03-02 | [探索Javascript异步编程](https://zhuanlan.zhihu.com/p/34153522) | [md](<2018-03-02-34153522-探索Javascript异步编程.md>) | 2 | 3 |
 | 2018-03-02 | [使用Python进行并发编程](https://zhuanlan.zhihu.com/p/34153515) | [md](<2018-03-02-34153515-使用Python进行并发编程.md>) | 12 | 23 |
 | 2018-03-02 | [图解机器学习](https://zhuanlan.zhihu.com/p/34153389) | [md](<2018-03-02-34153389-图解机器学习.md>) | 18 | 35 |
